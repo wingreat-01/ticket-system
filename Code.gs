@@ -220,8 +220,16 @@ function findTicket_(ticketId) {
 }
 
 function setField_(ticket, field, value) {
-  var col = ticket.headers.indexOf(field) + 1;
-  if (col > 0) ticket.sheet.getRange(ticket.rowNum, col).setValue(value);
+  var index = ticket.headers.indexOf(field);
+  if (index === -1) {
+    // Older sheets lack some columns (such as Signature), so add the heading.
+    // Use its usual place, which submitTicket_ relies on, unless that is taken.
+    index = HEADERS.indexOf(field);
+    if (ticket.headers[index]) index = ticket.headers.length;
+    ticket.sheet.getRange(1, index + 1).setValue(field);
+    ticket.headers[index] = field;
+  }
+  ticket.sheet.getRange(ticket.rowNum, index + 1).setValue(value);
 }
 
 function generateTicketId_(sheet) {
