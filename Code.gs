@@ -1,5 +1,12 @@
 // ============================================================
 //  IT TICKETING SYSTEM — Code.gs (Google Apps Script Backend)
+//
+//  Setup: Project Settings > Script Properties must contain
+//  ADMIN_PASSCODE (at least 10 characters). Never write it here.
+//
+//  Every function except doGet/doPost ends with "_". Apps Script
+//  lets web pages call functions without it directly, which would
+//  skip the passcode check, so keep the underscore on new ones.
 // ============================================================
 
 const SHEET_NAME = "Tickets";
@@ -9,93 +16,173 @@ const HEADERS = [
   "Status", "Assigned To", "Resolution Notes", "Date Resolved", "Last Updated", "Signature", "Acknowledged By"
 ];
 
-// ── Entry Points ─────────────────────────────────────────────
-// doGet serves the HTML page when no ?fn= param is present.
-// When ?fn= is present it acts as a JSONP API so external pages
-// (e.g. GitHub Pages) can call it cross-origin without CORS errors.
-function doGet(e) {
-  var params   = (e && e.parameter) ? e.parameter : {};
-  var fn       = params.fn;
-  var callback = params.callback || 'jsonpCb';
+// What visitors may see. Anything not listed here is sent to admins only.
+const PUBLIC_FIELDS = [
+  "Ticket ID", "Date Submitted", "Requester Name", "Department",
+  "Category", "Priority", "Subject", "Status", "Assigned To",
+  "Date Resolved", "Last Updated", "Acknowledged By"
+];
+const ADMIN_FIELDS = ["Subject", "Status", "Priority", "Assigned To", "Resolution Notes", "Signature", "Acknowledged By"];
+const STATUSES     = ["Open", "In Progress", "Resolved", "Closed"];
+const PRIORITIES   = ["Low", "Medium", "High", "Critical"];
 
-  // Serve the HTML app when no fn param
-  if (!fn) {
+const MIN_PASSCODE_LENGTH = 10;
+const SESSION_SECONDS     = 21600; // 6 hours, the longest Apps Script allows
+const MAX_WRONG_PASSCODES = 10;    // per 15 minutes
+const MAX_TICKETS         = 30;    // per hour, from everyone together
+const MAX_EMAILS          = 5;     // per address, per 6 hours
+
+// ── Entry Points ─────────────────────────────────────────────
+// doGet serves the HTML page, or the public actions as JSONP.
+// Admin actions are refused here so keys never appear in a URL.
+function doGet(e) {
+  var params = (e && e.parameter) ? e.parameter : {};
+
+  if (!params.fn) {
     return HtmlService
       .createHtmlOutputFromFile("index")
       .setTitle("IT Ticketing System")
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
 
-  // JSONP API — bypasses CORS for external origins (GitHub Pages etc.)
-  var result;
-  try {
-    var p = params.params;
-    if      (fn === 'getAllTickets')      result = getAllTickets();
-    else if (fn === 'getDashboardStats') result = getDashboardStats();
-    else if (fn === 'submitTicket')      result = submitTicket(p);
-    else if (fn === 'updateTicket')      result = updateTicket(p);
-    else if (fn === 'deleteTicket')      result = deleteTicket(p);
-    else result = JSON.stringify({ success: false, error: 'Unknown function: ' + fn });
-  } catch (err) {
-    result = JSON.stringify({ success: false, error: err.message });
-  }
+  var callback = /^[A-Za-z_$][\w$]{0,63}$/.test(params.callback || '') ? params.callback : 'jsonpCb';
+  var result = (params.fn === 'getAllTickets' || params.fn === 'submitTicket')
+    ? run_(params.fn, params.params, '')
+    : fail_('Not allowed. Please refresh the page.', 'AUTH');
 
-  var jsonp = callback + '(' + result + ');';
   return ContentService
-    .createTextOutput(jsonp)
+    .createTextOutput(callback + '(' + JSON.stringify(result) + ');')
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
 
-function doOptions(e) {
-  return ContentService
-    .createTextOutput('')
-    .setMimeType(ContentService.MimeType.TEXT);
-}
-
-// doPost kept for backward compatibility / internal GAS use
+// Body: { fn, params, token }
 function doPost(e) {
+  var result;
   try {
     var payload = JSON.parse(e.postData.contents);
-    var fn      = payload.fn;
-    var p       = payload.params;
-    var result;
-
-    if      (fn === 'submitTicket')      result = submitTicket(p);
-    else if (fn === 'getAllTickets')      result = getAllTickets();
-    else if (fn === 'updateTicket')      result = updateTicket(p);
-    else if (fn === 'deleteTicket')      result = deleteTicket(p);
-    else if (fn === 'getDashboardStats') result = getDashboardStats();
-    else result = JSON.stringify({ success: false, error: 'Unknown function: ' + fn });
-
-    return ContentService
-      .createTextOutput(result)
-      .setMimeType(ContentService.MimeType.JSON);
+    result = run_(payload.fn, payload.params, payload.token);
   } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ success: false, error: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
+    result = fail_('Invalid request.');
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify(result))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function run_(fn, params, token) {
+  try {
+    var admin = isAdmin_(token);
+
+    // Open to everyone
+    if (fn === 'getAllTickets')     return getAllTickets_(admin);
+    if (fn === 'submitTicket')      return submitTicket_(JSON.parse(params));
+    if (fn === 'acknowledgeTicket') return acknowledgeTicket_(JSON.parse(params), admin);
+    if (fn === 'login')             return login_(params);
+    if (fn === 'logout')            return logout_(token);
+
+    // Admins only
+    if (fn === 'updateTicket' || fn === 'deleteTicket') {
+      if (!admin) return fail_('Admin passcode required.', 'AUTH');
+      return fn === 'updateTicket' ? updateTicket_(JSON.parse(params)) : deleteTicket_(params);
+    }
+    return fail_('Unknown function.');
+  } catch (err) {
+    console.error(fn + ': ' + (err && err.stack || err));
+    return fail_('Something went wrong. Please try again.');
   }
 }
 
-// ── Helper: safe string conversion (handles Date objects) ────
-function safeStr(val) {
-  if (val === null || val === undefined) return '';
-  if (val instanceof Date) {
-    if (isNaN(val.getTime())) return '';
-    return Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
+function fail_(message, code) {
+  return { success: false, error: message, code: code || '' };
+}
+
+// ── Admin Sessions ───────────────────────────────────────────
+function passcode_() {
+  return String(PropertiesService.getScriptProperties().getProperty('ADMIN_PASSCODE') || '').trim();
+}
+
+function hash_(text) {
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8));
+}
+
+function login_(given) {
+  var passcode = passcode_();
+  if (!passcode) return fail_('No admin passcode is set. Add ADMIN_PASSCODE in Apps Script.');
+  if (passcode.length < MIN_PASSCODE_LENGTH) return fail_('ADMIN_PASSCODE must be at least ' + MIN_PASSCODE_LENGTH + ' characters. Change it in Apps Script.');
+
+  return locked_(function() {
+    if (count_('login', 900) >= MAX_WRONG_PASSCODES) return fail_('Too many wrong tries. Wait 15 minutes and try again.');
+    if (hash_(String(given || '').trim()) !== hash_(passcode)) {
+      addCount_('login', 900);
+      return fail_('Wrong passcode.');
+    }
+    var token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+    // Storing the passcode's hash means changing the passcode ends every session
+    CacheService.getScriptCache().put('admin_' + token, hash_(passcode), SESSION_SECONDS);
+    return { success: true, token: token };
+  });
+}
+
+function logout_(token) {
+  if (validToken_(token)) CacheService.getScriptCache().remove('admin_' + token);
+  return { success: true };
+}
+
+function validToken_(token) {
+  return typeof token === 'string' && /^[0-9a-f]{64}$/.test(token);
+}
+
+function isAdmin_(token) {
+  if (!validToken_(token)) return false;
+  var saved = CacheService.getScriptCache().get('admin_' + token);
+  var passcode = passcode_();
+  return !!saved && passcode.length >= MIN_PASSCODE_LENGTH && saved === hash_(passcode);
+}
+
+// ── Limits and Locking ───────────────────────────────────────
+function countKey_(name, seconds) {
+  return 'count_' + name + '_' + Math.floor(Date.now() / 1000 / seconds);
+}
+function count_(name, seconds) {
+  return Number(CacheService.getScriptCache().get(countKey_(name, seconds)) || 0);
+}
+function addCount_(name, seconds) {
+  CacheService.getScriptCache().put(countKey_(name, seconds), String(count_(name, seconds) + 1), seconds);
+}
+
+// One change at a time, so two people cannot get the same ticket number
+// and a row cannot move while it is being edited.
+function locked_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var result = fn();
+    SpreadsheetApp.flush();
+    return result;
+  } finally {
+    lock.releaseLock();
   }
+}
+
+// ── Helpers ──────────────────────────────────────────────────
+function safeStr_(val) {
+  if (val === null || val === undefined) return '';
+  if (val instanceof Date) return isNaN(val.getTime()) ? '' : dateStr_(val);
   return String(val);
 }
 
-// ── Helper: sheet row → plain string-only object ─────────────
-function rowToObj(headers, row) {
-  var obj = {};
-  headers.forEach(function(h, i) { obj[h] = safeStr(row[i]); });
-  return obj;
+function dateStr_(date) {
+  return Utilities.formatDate(date, Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
 }
 
-// ── Sheet Bootstrap ──────────────────────────────────────────
-function getOrCreateSheet() {
+// Typed text must never run as a spreadsheet formula, which could copy
+// the sheet's contents to another site. A leading ' keeps it as text.
+function cellText_(val, maxLength) {
+  var text = safeStr_(val).substring(0, maxLength);
+  return /^[=+\-@']/.test(text.trim()) ? "'" + text : text;
+}
+
+function getOrCreateSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(SHEET_NAME);
 
@@ -120,220 +207,158 @@ function getOrCreateSheet() {
   return sheet;
 }
 
-// ── Ticket ID Generator ──────────────────────────────────────
-function generateTicketId() {
-  var sheet = getOrCreateSheet();
-  var year  = new Date().getFullYear();
-  var lastRow = sheet.getLastRow();
-
-  if (lastRow <= 1) return "TKT-" + year + "-0001";
-
-  var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-  var max = 0;
-  ids.forEach(function(row) {
-    var id = String(row[0]);
-    var match = id.match(/-(\d+)$/);
-    if (match) {
-      var num = parseInt(match[1], 10);
-      if (num > max) max = num;
+// Returns { sheet, headers, values, rowNum } or null
+function findTicket_(ticketId) {
+  var sheet = getOrCreateSheet_();
+  var data  = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (safeStr_(data[i][0]) && safeStr_(data[i][0]) === ticketId) {
+      return { sheet: sheet, headers: data[0], values: data[i], rowNum: i + 1 };
     }
-  });
-
-  var pad = String(max + 1).padStart(4, "0");
-  return "TKT-" + year + "-" + pad;
+  }
+  return null;
 }
 
-// ── Submit New Ticket ────────────────────────────────────────
-function submitTicket(dataJson) {
-  try {
-    var data = JSON.parse(dataJson);
-    var sheet = getOrCreateSheet();
-    var now = new Date();
-    var tz = Session.getScriptTimeZone();
-    var ticketId = generateTicketId();
-    var nowStr = Utilities.formatDate(now, tz, "yyyy-MM-dd HH:mm:ss");
+function setField_(ticket, field, value) {
+  var col = ticket.headers.indexOf(field) + 1;
+  if (col > 0) ticket.sheet.getRange(ticket.rowNum, col).setValue(value);
+}
 
-    var row = [
-      ticketId, nowStr,
-      data.requesterName, data.department, data.email,
-      data.category, data.priority, data.subject, data.description,
-      "Open", "", "", "", nowStr, "", ""
-    ];
-
-    sheet.appendRow(row);
-
-    var newRowNum = sheet.getLastRow();
-    var rowRange = sheet.getRange(newRowNum, 1, 1, HEADERS.length);
-    var bg = data.priority === "Critical" ? "#ffd6d6"
-           : data.priority === "High"     ? "#fff3cd"
-           : data.priority === "Medium"   ? "#d6eaff"
-           : "#f0fff0";
-    rowRange.setBackground(bg);
-
-    sendEmailNotification(data, ticketId);
-
-    return JSON.stringify({ success: true, ticketId: ticketId });
-  } catch (e) {
-    return JSON.stringify({ success: false, error: e.message });
+function generateTicketId_(sheet) {
+  var year = new Date().getFullYear();
+  var lastRow = sheet.getLastRow();
+  var max = 0;
+  if (lastRow > 1) {
+    sheet.getRange(2, 1, lastRow - 1, 1).getValues().forEach(function(row) {
+      var match = String(row[0]).match(/-(\d+)$/);
+      if (match) max = Math.max(max, parseInt(match[1], 10));
+    });
   }
+  return "TKT-" + year + "-" + String(max + 1).padStart(4, "0");
 }
 
 // ── Get All Tickets ──────────────────────────────────────────
-function getAllTickets() {
-  try {
-    var sheet = getOrCreateSheet();
-    var data = sheet.getDataRange().getValues();
-
-    if (data.length <= 1) return JSON.stringify({ success: true, tickets: [] });
-
-    var headers = data[0];
-    var tickets = data.slice(1).map(function(row) {
-      return rowToObj(headers, row);
-    }).reverse();
-
-    return JSON.stringify({ success: true, tickets: tickets });
-  } catch (e) {
-    return JSON.stringify({ success: false, error: e.message });
-  }
-}
-
-// ── Update Ticket ────────────────────────────────────────────
-function updateTicket(payloadJson) {
-  try {
-    var payload  = JSON.parse(payloadJson);
-    var ticketId = payload.ticketId;
-    var updates  = payload.updates;
-    var sheet    = getOrCreateSheet();
-    var data     = sheet.getDataRange().getValues();
-    var headers  = data[0];
-
-    for (var i = 1; i < data.length; i++) {
-      if (safeStr(data[i][0]) === ticketId) {
-        var rowNum = i + 1;
-        var fieldMap = {
-          "Subject":          headers.indexOf("Subject") + 1,
-          "Status":           headers.indexOf("Status") + 1,
-          "Assigned To":      headers.indexOf("Assigned To") + 1,
-          "Resolution Notes": headers.indexOf("Resolution Notes") + 1,
-          "Priority":         headers.indexOf("Priority") + 1,
-          "Signature":        headers.indexOf("Signature") + 1,
-          "Acknowledged By":  headers.indexOf("Acknowledged By") + 1
-        };
-
-        Object.keys(updates).forEach(function(field) {
-          if (fieldMap[field] !== undefined && fieldMap[field] > 0) {
-            sheet.getRange(rowNum, fieldMap[field]).setValue(updates[field]);
-          }
-        });
-
-        if (updates["Status"] === "Resolved" || updates["Status"] === "Closed") {
-          var resolvedCol = headers.indexOf("Date Resolved") + 1;
-          sheet.getRange(rowNum, resolvedCol).setValue(
-            Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss")
-          );
-        }
-
-        // Don't bump Last Updated for signature/acknowledgement-only saves
-        var sigOnlyKeys = ['Signature', 'Acknowledged By'];
-        var isAckOnly = Object.keys(updates).every(function(k) { return sigOnlyKeys.indexOf(k) !== -1; });
-        if (!isAckOnly) {
-          var lastUpdatedCol = headers.indexOf("Last Updated") + 1;
-          sheet.getRange(rowNum, lastUpdatedCol).setValue(
-            Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss")
-          );
-        }
-
-        return JSON.stringify({ success: true });
-      }
-    }
-    return JSON.stringify({ success: false, error: "Ticket not found" });
-  } catch (e) {
-    return JSON.stringify({ success: false, error: e.message });
-  }
-}
-
-// ── Delete Ticket ────────────────────────────────────────────
-function deleteTicket(ticketId) {
-  try {
-    var sheet = getOrCreateSheet();
-    var data  = sheet.getDataRange().getValues();
-
-    for (var i = 1; i < data.length; i++) {
-      if (safeStr(data[i][0]) === ticketId) {
-        sheet.deleteRow(i + 1);
-        return JSON.stringify({ success: true });
-      }
-    }
-    return JSON.stringify({ success: false, error: "Ticket not found" });
-  } catch (e) {
-    return JSON.stringify({ success: false, error: e.message });
-  }
-}
-
-// ── Dashboard Stats ──────────────────────────────────────────
-function getDashboardStats() {
-  try {
-    var sheet = getOrCreateSheet();
-    var data  = sheet.getDataRange().getValues();
-
-    if (data.length <= 1) {
-      return JSON.stringify({
-        success: true,
-        stats: { total: 0, open: 0, inProgress: 0, resolved: 0, closed: 0, critical: 0 },
-        categories: {}, departments: {}
-      });
-    }
-
-    var headers     = data[0];
-    var statusIdx   = headers.indexOf("Status");
-    var priorityIdx = headers.indexOf("Priority");
-    var categoryIdx = headers.indexOf("Category");
-    var deptIdx     = headers.indexOf("Department");
-
-    var stats       = { total: 0, open: 0, inProgress: 0, resolved: 0, closed: 0, critical: 0 };
-    var categories  = {};
-    var departments = {};
-
-    data.slice(1).forEach(function(row) {
-      stats.total++;
-      var status   = safeStr(row[statusIdx]);
-      var priority = safeStr(row[priorityIdx]);
-      var category = safeStr(row[categoryIdx]);
-      var dept     = safeStr(row[deptIdx]);
-
-      if (status === "Open")             stats.open++;
-      else if (status === "In Progress") stats.inProgress++;
-      else if (status === "Resolved")    stats.resolved++;
-      else if (status === "Closed")      stats.closed++;
-
-      if (priority === "Critical") stats.critical++;
-      if (category) categories[category]   = (categories[category]   || 0) + 1;
-      if (dept)     departments[dept]       = (departments[dept]       || 0) + 1;
+function getAllTickets_(admin) {
+  var data = getOrCreateSheet_().getDataRange().getValues();
+  var headers = data[0];
+  var tickets = data.slice(1).map(function(row) {
+    var obj = {};
+    headers.forEach(function(h, i) {
+      if (admin || PUBLIC_FIELDS.indexOf(h) !== -1) obj[h] = safeStr_(row[i]);
     });
+    return obj;
+  }).reverse();
+  return { success: true, admin: admin, tickets: tickets };
+}
 
-    return JSON.stringify({ success: true, stats: stats, categories: categories, departments: departments });
-  } catch (e) {
-    return JSON.stringify({ success: false, error: e.message });
+// ── Submit New Ticket ────────────────────────────────────────
+function submitTicket_(data) {
+  var required = ['requesterName', 'department', 'category', 'priority', 'subject', 'description'];
+  var complete = required.every(function(k) { return typeof data[k] === 'string' && data[k].trim(); });
+  if (!complete) return fail_('Please fill in all required fields.');
+  if (PRIORITIES.indexOf(data.priority) === -1) return fail_('Choose a valid priority.');
+
+  var email = String(data.email || '').trim();
+  if (email && (email.length > 200 || !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email))) {
+    return fail_('Enter a valid email address.');
   }
+
+  var result = locked_(function() {
+    if (count_('submit', 3600) >= MAX_TICKETS) return fail_('Too many tickets were submitted this hour. Please contact IT directly.');
+
+    var sheet = getOrCreateSheet_();
+    var ticketId = generateTicketId_(sheet);
+    var now = dateStr_(new Date());
+    sheet.appendRow([
+      ticketId, now,
+      cellText_(data.requesterName, 100), cellText_(data.department, 100), cellText_(email, 200),
+      cellText_(data.category, 100), data.priority, cellText_(data.subject, 200), cellText_(data.description, 5000),
+      "Open", "", "", "", now, "", ""
+    ]);
+    sheet.getRange(sheet.getLastRow(), 1, 1, HEADERS.length).setBackground(
+      { Critical: "#ffd6d6", High: "#fff3cd", Medium: "#d6eaff", Low: "#f0fff0" }[data.priority]);
+    addCount_('submit', 3600);
+    return { success: true, ticketId: ticketId };
+  });
+
+  if (result.success && email) sendEmailNotification_(data, email, result.ticketId);
+  return result;
+}
+
+// ── Acknowledge Ticket ───────────────────────────────────────
+// Visitors can sign a ticket once. Only admins can replace a signature.
+function acknowledgeTicket_(data, admin) {
+  var name = String(data.name || '').trim();
+  var signature = String(data.signature || '');
+  if (!name) return fail_('Enter your name before signing.');
+  // A sheet cell holds at most 50,000 characters
+  if (signature.length > 49000 || !/^data:image\/png;base64,[A-Za-z0-9+\/]+=*$/.test(signature)) {
+    return fail_('The signature could not be read. Please sign again.');
+  }
+
+  return locked_(function() {
+    var ticket = findTicket_(data.ticketId);
+    if (!ticket) return fail_('Ticket not found.');
+    var signedBy = safeStr_(ticket.values[ticket.headers.indexOf("Acknowledged By")]);
+    if (signedBy && !admin) return fail_('This ticket has already been signed.', 'AUTH');
+    setField_(ticket, "Signature", signature);
+    setField_(ticket, "Acknowledged By", cellText_(name, 100));
+    return { success: true };
+  });
+}
+
+// ── Update Ticket (admin) ────────────────────────────────────
+function updateTicket_(payload) {
+  var updates = payload.updates || {};
+  var fields = Object.keys(updates).filter(function(f) { return ADMIN_FIELDS.indexOf(f) !== -1; });
+  if (!fields.length) return fail_('Nothing to update.');
+  if (fields.indexOf("Status") !== -1 && STATUSES.indexOf(updates["Status"]) === -1) return fail_('Choose a valid status.');
+  if (fields.indexOf("Priority") !== -1 && PRIORITIES.indexOf(updates["Priority"]) === -1) return fail_('Choose a valid priority.');
+
+  return locked_(function() {
+    var ticket = findTicket_(payload.ticketId);
+    if (!ticket) return fail_('Ticket not found.');
+    fields.forEach(function(f) { setField_(ticket, f, cellText_(updates[f], 49000)); });
+
+    var now = dateStr_(new Date());
+    if (updates["Status"] === "Resolved" || updates["Status"] === "Closed") setField_(ticket, "Date Resolved", now);
+    // Don't bump Last Updated for signature-only saves
+    var signatureOnly = fields.every(function(f) { return f === "Signature" || f === "Acknowledged By"; });
+    if (!signatureOnly) setField_(ticket, "Last Updated", now);
+    return { success: true };
+  });
+}
+
+// ── Delete Ticket (admin) ────────────────────────────────────
+function deleteTicket_(ticketId) {
+  return locked_(function() {
+    var ticket = findTicket_(ticketId);
+    if (!ticket) return fail_('Ticket not found.');
+    ticket.sheet.deleteRow(ticket.rowNum);
+    return { success: true };
+  });
 }
 
 // ── Email Notification (Optional) ───────────────────────────
-function sendEmailNotification(data, ticketId) {
+function sendEmailNotification_(data, email, ticketId) {
   try {
-    if (!data.email) return;
-    var subject = "[IT Ticket " + ticketId + "] " + data.subject;
-    var body = "Hello " + data.requesterName + ",\n\n"
+    var key = 'email_' + hash_(email.toLowerCase());
+    if (count_(key, 21600) >= MAX_EMAILS) return;
+    addCount_(key, 21600);
+
+    var subject = "[IT Ticket " + ticketId + "] " + data.subject.substring(0, 200);
+    var body = "Hello " + data.requesterName.substring(0, 100) + ",\n\n"
       + "Your IT support ticket has been submitted successfully.\n\n"
       + "Ticket ID   : " + ticketId + "\n"
-      + "Category    : " + data.category + "\n"
+      + "Category    : " + data.category.substring(0, 100) + "\n"
       + "Priority    : " + data.priority + "\n"
-      + "Subject     : " + data.subject + "\n"
-      + "Description : " + data.description + "\n"
+      + "Subject     : " + data.subject.substring(0, 200) + "\n"
+      + "Description : " + data.description.substring(0, 5000) + "\n"
       + "Status      : Open\n\n"
       + "Our IT team will review your request and get back to you shortly.\n\n"
       + "Thank you,\nIT Support Team";
-    MailApp.sendEmail({ to: data.email, subject: subject, body: body });
+    MailApp.sendEmail({ to: email, subject: subject, body: body });
   } catch (e) {
-    Logger.log("Email error: " + e.message);
+    console.error("Email error: " + e.message);
   }
 }

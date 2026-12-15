@@ -221,9 +221,10 @@
   .admin-block h3 { font-size: 17px; font-weight: 650; margin-bottom: 16px; }
   .modal-readonly .admin-only { display: none; }
   #delete-btn { margin-right: auto; }
+  .modal-foot.empty { display: none; }
 
   /* ── Signature ── */
-  .sig-overlay, .pin-overlay { position: fixed; inset: 0; background: rgba(5, 18, 20, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .sig-overlay, .login-overlay { position: fixed; inset: 0; background: rgba(5, 18, 20, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .sig-overlay { z-index: 1100; }
   .sig-card { width: 560px; max-width: 100%; max-height: 100%; overflow-y: auto; background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); }
   .sig-card-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 14px 14px 22px; border-bottom: 1px solid var(--border); }
@@ -234,22 +235,13 @@
   .sig-existing img { display: block; max-width: 100%; max-height: 80px; margin-top: 8px; padding: 4px; background: #fff; border: 1px solid var(--border); border-radius: 4px; }
   #sigCanvas { display: block; width: 100%; touch-action: none; background: #fff; border: 1px solid var(--field); border-radius: 6px; cursor: crosshair; }
 
-  /* ── PIN ── */
-  .pin-overlay { z-index: 1200; display: none; }
-  .pin-overlay.open { display: flex; }
-  .pin-box { width: 320px; max-width: 100%; padding: 28px; text-align: center; background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); }
-  .pin-title { font-size: 20px; font-weight: 650; }
-  .pin-sub { margin-top: 4px; color: var(--muted); font-size: 14px; }
-  .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 22px 0 8px; }
-  .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--field); }
-  .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
-  .pin-dot.error { background: var(--critical); border-color: var(--critical); }
-  .pin-error-msg { min-height: 22px; margin-bottom: 10px; font-size: 14px; color: var(--critical); }
-  .pin-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .pin-key { height: 52px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface2); font-size: 19px; font-weight: 600; }
-  .pin-key:hover { border-color: var(--accent); }
-  .pin-key:active { background: var(--accent); color: var(--on-accent); }
-  .pin-key.del { font-size: 14px; background: none; }
+  /* ── Admin passcode ── */
+  .login-overlay { z-index: 1200; display: none; }
+  .login-overlay.open { display: flex; }
+  .login-box { width: 380px; max-width: 100%; padding: 24px; background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); }
+  .login-box h3 { font-size: 20px; font-weight: 650; }
+  .login-box p { margin: 4px 0 20px; color: var(--muted); }
+  .login-box .form-actions { justify-content: flex-end; }
 
   /* ── Toast ── */
   .toast-container { position: fixed; left: 256px; bottom: 24px; z-index: 2000; display: grid; gap: 10px; max-width: calc(100vw - 32px); }
@@ -337,7 +329,6 @@
     <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')"><svg class="icon"><use href="#i-grid"/></svg>Dashboard</button>
     <button class="nav-item" data-page="tickets" onclick="navigate('tickets', '')"><svg class="icon"><use href="#i-ticket"/></svg>Tickets<span class="nav-count" id="nav-count" title="Unresolved tickets"></span></button>
     <button class="nav-item" data-page="new-ticket" onclick="navigate('new-ticket')"><svg class="icon"><use href="#i-plus"/></svg>New ticket</button>
-    <button class="nav-item" data-page="settings" onclick="pinPurpose='settings'; openPinModal()"><svg class="icon"><use href="#i-gear"/></svg>Settings</button>
   </nav>
   <div class="side-foot">
     <button class="admin-toggle-btn" id="admin-toggle-btn" role="switch" aria-checked="false" onclick="handleAdminToggle()"><svg class="icon"><use href="#i-shield"/></svg>Admin mode<span class="switch"></span></button>
@@ -494,14 +485,6 @@
     </div>
   </section>
 
-  <!-- Settings -->
-  <section class="page" id="page-settings">
-    <div class="page-header"><div><h1>Settings</h1></div></div>
-    <h2>PIN</h2>
-    <p class="muted" style="margin:4px 0 16px">Opens Settings and Admin mode in this browser.</p>
-    <button class="btn btn-ghost" onclick="changePin()">Change PIN</button>
-  </section>
-
 </main>
 </div>
 
@@ -516,7 +499,7 @@
       <button class="modal-close" onclick="requestCloseModal()" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body" id="modal-body"></div>
-    <div class="modal-foot">
+    <div class="modal-foot" id="modal-foot">
       <button class="btn btn-danger admin-only" id="delete-btn" onclick="deleteCurrentTicket()">Delete</button>
       <button class="btn btn-ghost" id="sign-btn" onclick="showSignatureModal()"></button>
       <button class="btn btn-primary admin-only" id="save-btn" onclick="saveUpdate()">Save changes</button>
@@ -524,20 +507,19 @@
   </div>
 </div>
 
-<!-- PIN dialog -->
-<div class="pin-overlay" id="pin-overlay">
-  <div class="pin-box" role="dialog" aria-modal="true" aria-labelledby="pin-title">
-    <div class="pin-title" id="pin-title">Settings PIN</div>
-    <div class="pin-sub" id="pin-sub">Enter your 4-digit PIN to continue</div>
-    <div class="pin-dots"><div class="pin-dot" id="pin-d0"></div><div class="pin-dot" id="pin-d1"></div><div class="pin-dot" id="pin-d2"></div><div class="pin-dot" id="pin-d3"></div></div>
-    <div class="pin-error-msg" id="pin-error" role="alert"></div>
-    <div class="pin-keypad">
-      <button class="pin-key" onclick="pinKey('1')">1</button><button class="pin-key" onclick="pinKey('2')">2</button><button class="pin-key" onclick="pinKey('3')">3</button>
-      <button class="pin-key" onclick="pinKey('4')">4</button><button class="pin-key" onclick="pinKey('5')">5</button><button class="pin-key" onclick="pinKey('6')">6</button>
-      <button class="pin-key" onclick="pinKey('7')">7</button><button class="pin-key" onclick="pinKey('8')">8</button><button class="pin-key" onclick="pinKey('9')">9</button>
-      <button class="pin-key del" onclick="pinCancel()">Cancel</button><button class="pin-key" onclick="pinKey('0')">0</button><button class="pin-key del" onclick="pinBackspace()">Delete</button>
+<!-- Admin passcode dialog -->
+<div class="login-overlay" id="login-overlay">
+  <form class="login-box" role="dialog" aria-modal="true" aria-labelledby="login-title" onsubmit="event.preventDefault(); submitLogin()">
+    <h3 id="login-title">Admin mode</h3>
+    <p id="login-sub"></p>
+    <label class="form-label" for="login-passcode">Passcode</label>
+    <input class="form-input" type="password" id="login-passcode" autocomplete="current-password">
+    <div class="field-error" id="login-error" role="alert"></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" type="button" onclick="closeLogin()">Cancel</button>
+      <button class="btn btn-primary" type="submit" id="login-btn">Continue</button>
     </div>
-  </div>
+  </form>
 </div>
 
 <div class="toast-container" id="toast-container" role="status"></div>
@@ -548,10 +530,15 @@
 // Backend URL is built in, so anyone with the site link can use it without setup.
 // If the Apps Script is redeployed under a new URL, update it here.
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwq4-OlVJmyrgtIrY6uBMy6Zk50UAGQs6WwpjulW89_AUxbRRwg76U4KIDdBA5i5anDuw/exec';
-// Remove any URL saved by the old Settings page.
-try { localStorage.removeItem('gas_url'); } catch(e) {}
+// Remove what older versions saved in this browser: the script URL, the PIN,
+// and a ticket list that included private details.
+try { ['gas_url', 'settings_pin', 'it-desk-tickets'].forEach(k => localStorage.removeItem(k)); } catch(e) {}
 
-const CACHE_KEY = 'it-desk-tickets';
+const CACHE_KEY = 'it-desk-public-tickets';
+const TOKEN_KEY = 'it-desk-admin';
+// Only admins receive these, and they are never saved in the browser.
+// The real protection is PUBLIC_FIELDS in Code.gs.
+const PRIVATE_FIELDS = ['Email', 'Description', 'Resolution Notes', 'Signature'];
 const CACHE_TTL = 30000;   // refetch when data is older than this
 const PAGE_SIZE = 50;      // rows drawn at a time
 const STATUSES  = ['Open', 'In Progress', 'Resolved', 'Closed'];
@@ -560,7 +547,11 @@ const PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];
 // ── State ─────────────────────────────────────────────────────
 let allTickets = [];
 let currentTicketId = null;
-let isAdminMode = false;
+let adminToken = '';
+try { adminToken = sessionStorage.getItem(TOKEN_KEY) || ''; } catch(e) {}
+let isAdminMode = !!adminToken;
+let fullData = false;      // true when allTickets includes the private fields
+let afterLogin = null;     // work to finish once the admin signs in again
 let loaded = false;        // true once there is data to show
 let loading = false;
 let loadFailed = false;
@@ -658,19 +649,24 @@ function _buildGasUrl(fn, params, cbName) {
 }
 
 // Calls back with the parsed response, or null on failure.
-// Reads fall back to JSONP. Writes are sent once only: a slow request may still
-// have gone through, and retrying it would create duplicate tickets.
+// Visitors' reads can fall back to JSONP. Everything else is a POST, which keeps
+// the passcode and admin key out of URLs, and is sent once only: a slow request may
+// still have gone through, and retrying it would create duplicate tickets.
 function gRun(fn, params, cb) {
-  const isRead = fn.startsWith('get');
+  const publicRead = fn === 'getAllTickets' && !adminToken;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), isRead ? 12000 : 60000);
-  fetch(_buildGasUrl(fn, params, 'json'), { redirect: 'follow', signal: controller.signal })
+  const timer = setTimeout(() => controller.abort(), publicRead ? 12000 : 60000);
+  const request = publicRead
+    ? fetch(_buildGasUrl(fn, params, 'json'), { redirect: 'follow', signal: controller.signal })
+    // A plain string body avoids a CORS preflight, which Apps Script can't answer
+    : fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ fn, params, token: adminToken }), redirect: 'follow', signal: controller.signal });
+  request
     .then(r => r.text())
-    .then(text => JSON.parse(text.trim().replace(/^[^(]+\(/, '').replace(/\);?\s*$/, '')))
+    .then(text => { text = text.trim(); return JSON.parse(text[0] === '{' ? text : text.replace(/^[^(]+\(/, '').replace(/\);?\s*$/, '')); })
     .finally(() => clearTimeout(timer))
     .then(cb, err => {
       console.warn(fn + ' failed:', err);
-      if (isRead) _gRunJsonp(fn, params, cb); else cb(null);
+      if (publicRead) _gRunJsonp(fn, params, cb); else cb(null);
     });
 }
 
@@ -694,8 +690,11 @@ function _gRunJsonp(fn, params, cb) {
 // ── Data ──────────────────────────────────────────────────────
 // The last ticket list is kept in this browser so return visits show it at once,
 // then it is refreshed in the background.
+function withoutPrivate(tickets) {
+  return tickets.map(t => Object.fromEntries(Object.entries(t).filter(([k]) => !PRIVATE_FIELDS.includes(k))));
+}
 function saveCache() {
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: syncedAt, tickets: allTickets })); }
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: syncedAt, tickets: withoutPrivate(allTickets) })); }
   catch(e) { try { localStorage.removeItem(CACHE_KEY); } catch(e2) {} }
 }
 function readCache() {
@@ -715,15 +714,22 @@ function refreshTickets() {
     // A change was made meanwhile, so this answer may be out of date
     if (pendingWrites) return;
     if (seq !== writeSeq) { refreshTickets(); return; }
+    const hadFullData = fullData;
     if (res && res.success) {
       allTickets = res.tickets || [];
+      fullData = res.admin === true;
       loaded = true;
       syncedAt = Date.now();
       saveCache();
+      if (isAdminMode && !fullData) { endAdmin(); toast('Your admin session ended. Turn on Admin mode to sign in again.'); }
     } else {
       loadFailed = true;
     }
     renderAll();
+    // An open ticket gains or loses its private details
+    if (currentTicketId && fullData !== hadFullData && !$('sigOverlay')) {
+      if (findTicket(currentTicketId)) openTicket(currentTicketId); else closeModal();
+    }
   });
 }
 function refreshIfStale() { if (Date.now() - syncedAt > CACHE_TTL) refreshTickets(); }
@@ -904,7 +910,7 @@ function submitNewTicket() {
       toast(`Ticket ${res.ticketId} submitted.`, 'success');
       if ($('page-new-ticket').classList.contains('active')) navigate('tickets', '');
     } else if (res) {
-      toast('The ticket was not submitted. Please try again.', 'error');
+      toast(res.error || 'The ticket was not submitted. Please try again.', 'error');
     } else {
       toast("We couldn't confirm your ticket. Check the ticket list before submitting again.", 'error');
     }
@@ -943,7 +949,7 @@ function openTicket(ticketId) {
       ${row('Assigned to', t['Assigned To'] || 'Not assigned yet')}
       ${row('Resolved', t['Date Resolved'] && formatDate(t['Date Resolved'], true))}
     </dl>
-    <div class="block"><h3>Description</h3><p>${esc(t['Description'])}</p></div>
+    ${t['Description'] ? `<div class="block"><h3>Description</h3><p>${esc(t['Description'])}</p></div>` : ''}
     ${t['Resolution Notes'] ? `<div class="block"><h3>Resolution</h3><p>${esc(t['Resolution Notes'])}</p></div>` : ''}
     ${t['Acknowledged By'] ? `<div class="block"><h3>Acknowledged by</h3><span class="signed">${icon('check')}${esc(t['Acknowledged By'])}</span>${t['Signature'] ? `<img class="signature-img" src="${esc(t['Signature'])}" alt="Signature">` : ''}</div>` : ''}
     <div class="admin-block admin-only">
@@ -957,6 +963,9 @@ function openTicket(ticketId) {
       </div>
     </div>`;
   $('modal-body').scrollTop = 0;
+  // Visitors can sign once; only admins can replace a signature
+  $('sign-btn').hidden = !!t['Acknowledged By'] && !canEdit();
+  $('modal-foot').classList.toggle('empty', $('sign-btn').hidden && !canEdit());
   $('sign-btn').innerHTML = icon('pen') + (t['Acknowledged By'] ? 'Sign again' : 'Acknowledge');
   applyModalMode();
   $('ticket-modal').classList.add('open');
@@ -979,11 +988,13 @@ function requestCloseModal() {
 }
 $('ticket-modal').addEventListener('mousedown', e => { if (e.target.id === 'ticket-modal') requestCloseModal(); });
 document.addEventListener('keydown', e => {
-  // The signature and PIN dialogs sit on top and handle their own Escape
-  if (e.key === 'Escape' && currentTicketId && !$('sigOverlay') && !$('pin-overlay').classList.contains('open')) requestCloseModal();
+  // The signature and passcode dialogs sit on top and handle their own Escape
+  if (e.key === 'Escape' && currentTicketId && !$('sigOverlay') && !$('login-overlay').classList.contains('open')) requestCloseModal();
 });
 
 function saveUpdate() {
+  // Without the private fields loaded, saving would blank the resolution notes
+  if (!canEdit()) return;
   const t = findTicket(currentTicketId);
   if (!t) { toast('This ticket no longer exists.', 'error'); closeModal(); return; }
   const updates = {
@@ -999,172 +1010,109 @@ function saveUpdate() {
   const ticketId = currentTicketId;
   Object.assign(t, updates, { 'Last Updated': nowString() });
   if (updates['Status'] === 'Resolved' || updates['Status'] === 'Closed') t['Date Resolved'] = nowString();
-  writeTicket('updateTicket', JSON.stringify({ ticketId, updates }), res => {
-    if (res && res.success) toast(`Ticket ${ticketId} saved.`, 'success');
-    else toast(`Couldn't confirm the changes to ${ticketId}. Please check the ticket.`, 'error');
-  });
+  sendUpdate(ticketId, updates);
   renderAll();
   closeModal();
+}
+function sendUpdate(ticketId, updates) {
+  writeTicket('updateTicket', JSON.stringify({ ticketId, updates }), res => {
+    if (res && res.success) toast(`Ticket ${ticketId} saved.`, 'success');
+    else if (res && res.code === 'AUTH') {
+      // Keep the edits and send them once the admin has signed in again
+      endAdmin();
+      openLogin(`Your session ended. Enter the passcode to save your changes to ${ticketId}.`, () => sendUpdate(ticketId, updates));
+    }
+    else if (res) toast(`${ticketId} was not saved. ${res.error}`, 'error');
+    else toast(`Couldn't confirm the changes to ${ticketId}. Please check the ticket.`, 'error');
+  });
 }
 
 function deleteCurrentTicket() {
   const ticketId = currentTicketId;
-  if (!ticketId || !confirm('Delete ticket ' + ticketId + '? This cannot be undone.')) return;
+  if (!ticketId || !canEdit() || !confirm('Delete ticket ' + ticketId + '? This cannot be undone.')) return;
   allTickets = allTickets.filter(x => x['Ticket ID'] !== ticketId);
   writeTicket('deleteTicket', ticketId, res => {
     if (res && res.success) toast(`Ticket ${ticketId} deleted.`, 'success');
+    else if (res && res.code === 'AUTH') { endAdmin(); openLogin(`Your session ended, so ${ticketId} was not deleted. Enter the passcode, then delete it again.`); }
+    else if (res) toast(`${ticketId} was not deleted. ${res.error}`, 'error');
     else toast(`Couldn't confirm that ${ticketId} was deleted. Please check the list.`, 'error');
   });
   renderAll();
   closeModal();
 }
 
-// ── PIN Logic ─────────────────────────────────────────────────
-const DEFAULT_PIN = '1234';
-let pinBuffer = '';
-let pinMode = 'verify'; // 'verify' | 'setup' | 'confirm'
-let pinSetupFirst = '';
-let pinPurpose = 'settings'; // 'settings' | 'admin'
-
 // ── Admin Mode ────────────────────────────────────────────────
-function setAdminMode(active) {
-  isAdminMode = active;
-  $('admin-toggle-btn').setAttribute('aria-checked', active);
+// Code.gs checks the passcode and returns a temporary key, kept only until this
+// tab is closed. The page just shows or hides controls; Code.gs does the enforcing.
+const canEdit = () => isAdminMode && fullData;
+
+function setAdminMode(token) {
+  adminToken = token;
+  isAdminMode = !!token;
+  writeSeq++;  // discard any list requested before the change
+  try { if (token) sessionStorage.setItem(TOKEN_KEY, token); else sessionStorage.removeItem(TOKEN_KEY); } catch(e) {}
+  $('admin-toggle-btn').setAttribute('aria-checked', isAdminMode);
   applyModalMode();
 }
 function applyModalMode() {
-  document.querySelector('#ticket-modal .modal').classList.toggle('modal-readonly', !isAdminMode);
+  document.querySelector('#ticket-modal .modal').classList.toggle('modal-readonly', !canEdit());
+}
+function endAdmin() {
+  fullData = false;
+  allTickets = withoutPrivate(allTickets);
+  setAdminMode('');
 }
 function handleAdminToggle() {
-  if (isAdminMode) {
-    setAdminMode(false);
-    toast('Admin mode off.');
-  } else {
-    pinPurpose = 'admin';
-    openPinModal();
+  if (!isAdminMode) { openLogin('Enter the admin passcode to edit tickets and see full details.'); return; }
+  gRun('logout', undefined, () => {});
+  endAdmin();
+  renderAll();
+  toast('Admin mode off.');
+}
+
+function openLogin(message, then) {
+  afterLogin = then || null;
+  $('login-sub').textContent = message;
+  $('login-error').textContent = '';
+  $('login-passcode').value = '';
+  $('login-overlay').classList.add('open');
+  $('login-passcode').focus();
+}
+function closeLogin() {
+  if (afterLogin) {
+    if (!confirm('Discard the changes that were not saved?')) return;
+    afterLogin = null;
   }
+  $('login-passcode').value = '';
+  $('login-overlay').classList.remove('open');
 }
-
-function openPinModal() {
-  const stored = localStorage.getItem('settings_pin');
-  pinBuffer = '';
-  pinSetupFirst = '';
-  // For admin purpose, always verify (never setup from this flow)
-  pinMode = (pinPurpose === 'admin' || stored) ? 'verify' : 'setup';
-  updatePinUI();
-  document.getElementById('pin-overlay').classList.add('open');
-  document.getElementById('pin-error').textContent = '';
-}
-
-function updatePinUI() {
-  const isAdmin = pinPurpose === 'admin';
-  const titles = {
-    verify:  isAdmin ? 'Admin Access' : 'Settings PIN',
-    setup:   'Create a PIN',
-    confirm: 'Confirm PIN'
-  };
-  const subs = {
-    verify:  isAdmin ? 'Enter PIN to enable Admin Mode' : 'Enter your 4-digit PIN to continue',
-    setup:   'Choose a 4-digit PIN for Settings',
-    confirm: 'Re-enter your PIN to confirm'
-  };
-  document.getElementById('pin-title').textContent = titles[pinMode];
-  document.getElementById('pin-sub').textContent   = subs[pinMode];
-  renderPinDots();
-}
-
-function renderPinDots(isError) {
-  for (let i = 0; i < 4; i++) {
-    const d = document.getElementById('pin-d' + i);
-    d.className = 'pin-dot';
-    if (isError) d.classList.add('error');
-    else if (i < pinBuffer.length) d.classList.add('filled');
-  }
-}
-
-function pinKey(digit) {
-  if (pinBuffer.length >= 4) return;
-  pinBuffer += digit;
-  document.getElementById('pin-error').textContent = '';
-  renderPinDots();
-  if (pinBuffer.length === 4) {
-    setTimeout(submitPin, 120);
-  }
-}
-
-function pinBackspace() {
-  pinBuffer = pinBuffer.slice(0, -1);
-  renderPinDots();
-  document.getElementById('pin-error').textContent = '';
-}
-
-function pinCancel() {
-  pinBuffer = '';
-  pinSetupFirst = '';
-  document.getElementById('pin-overlay').classList.remove('open');
-}
-
-function submitPin() {
-  const stored = localStorage.getItem('settings_pin');
-
-  if (pinMode === 'verify') {
-    if (pinBuffer === (stored || DEFAULT_PIN)) {
-      document.getElementById('pin-overlay').classList.remove('open');
-      if (pinPurpose === 'admin') {
-        setAdminMode(true);
-        toast('Admin mode on.', 'success');
-      } else {
-        pinPurpose = 'settings';
-        navigate('settings');
-      }
-    } else {
-      document.getElementById('pin-error').textContent = 'Incorrect PIN. Try again.';
-      renderPinDots(true);
-      setTimeout(() => { pinBuffer = ''; renderPinDots(); }, 600);
+function submitLogin() {
+  const btn = $('login-btn'), passcode = $('login-passcode').value;
+  if (btn.disabled) return;
+  if (!passcode) { $('login-error').textContent = 'Enter the passcode.'; return; }
+  btn.disabled = true;
+  btn.textContent = 'Checking…';
+  $('login-error').textContent = '';
+  gRun('login', passcode, res => {
+    btn.disabled = false;
+    btn.textContent = 'Continue';
+    const open = $('login-overlay').classList.contains('open');
+    if (!open) return;  // cancelled while checking
+    if (!res || !res.success) {
+      $('login-error').textContent = res ? res.error : "Couldn't reach the server. Please try again.";
+      $('login-passcode').select();
+      return;
     }
-
-  } else if (pinMode === 'setup') {
-    pinSetupFirst = pinBuffer;
-    pinBuffer = '';
-    pinMode = 'confirm';
-    updatePinUI();
-
-  } else if (pinMode === 'confirm') {
-    if (pinBuffer === pinSetupFirst) {
-      localStorage.setItem('settings_pin', pinBuffer);
-      document.getElementById('pin-overlay').classList.remove('open');
-      toast('PIN saved.', 'success');
-      pinPurpose = 'settings';
-      navigate('settings');
-    } else {
-      document.getElementById('pin-error').textContent = "PINs don't match. Try again.";
-      renderPinDots(true);
-      setTimeout(() => {
-        pinBuffer = '';
-        pinSetupFirst = '';
-        pinMode = 'setup';
-        updatePinUI();
-      }, 800);
-    }
-  }
+    const then = afterLogin;
+    afterLogin = null;
+    closeLogin();
+    setAdminMode(res.token);
+    toast('Admin mode on.', 'success');
+    if (then) then(); else refreshTickets();
+  });
 }
-
-function changePin() {
-  pinBuffer = '';
-  pinSetupFirst = '';
-  pinMode = 'setup';
-  updatePinUI();
-  document.getElementById('pin-error').textContent = '';
-  document.getElementById('pin-overlay').classList.add('open');
-}
-
-// ── PIN Keyboard Support ──────────────────────────────────────
-document.addEventListener('keydown', function(e) {
-  const overlay = document.getElementById('pin-overlay');
-  if (!overlay.classList.contains('open')) return;
-  if (e.key === 'Escape') { pinCancel(); return; }
-  if (e.key === 'Backspace') { pinBackspace(); return; }
-  if (/^[0-9]$/.test(e.key)) { pinKey(e.key); return; }
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('login-overlay').classList.contains('open')) closeLogin();
 });
 
 // ── Theme Switcher ────────────────────────────────────────────
@@ -1174,6 +1122,7 @@ function setTheme(theme, save = true) {
   document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.toggle('active', btn.id === 'theme-btn-' + theme));
 }
 setTheme(document.documentElement.getAttribute('data-theme'), false);
+$('admin-toggle-btn').setAttribute('aria-checked', isAdminMode);
 
 // ── Signature Pad ─────────────────────────────────────────────
 function showSignatureModal() {
@@ -1322,10 +1271,16 @@ function _persistSignature(dataUrl, name) {
   const form = panelDirty ? ['upd-status', 'upd-priority', 'upd-subject', 'upd-assigned', 'upd-notes'].map(id => [id, $(id).value]) : null;
   t['Signature'] = dataUrl;
   t['Acknowledged By'] = name;
-  writeTicket('updateTicket', JSON.stringify({ ticketId, updates: { 'Signature': dataUrl, 'Acknowledged By': name } }), res => {
+  const done = res => {
     if (res && res.success) toast(name ? `${ticketId} acknowledged by ${name}.` : 'Acknowledgement removed.', 'success');
+    else if (res) {
+      if (res.code === 'AUTH' && isAdminMode) endAdmin();
+      toast(res.error, 'error');
+    }
     else toast(`Couldn't confirm the acknowledgement for ${ticketId}. Please check the ticket.`, 'error');
-  });
+  };
+  if (name) writeTicket('acknowledgeTicket', JSON.stringify({ ticketId, name, signature: dataUrl }), done);
+  else writeTicket('updateTicket', JSON.stringify({ ticketId, updates: { 'Signature': '', 'Acknowledged By': '' } }), done);
   renderAll();
   openTicket(ticketId);
   // Keep any edits the admin had not saved yet
