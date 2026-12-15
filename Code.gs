@@ -211,6 +211,7 @@ function updateTicket(payloadJson) {
       if (safeStr(data[i][0]) === ticketId) {
         var rowNum = i + 1;
         var fieldMap = {
+          "Subject":          headers.indexOf("Subject") + 1,
           "Status":           headers.indexOf("Status") + 1,
           "Assigned To":      headers.indexOf("Assigned To") + 1,
           "Resolution Notes": headers.indexOf("Resolution Notes") + 1,

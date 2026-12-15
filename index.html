@@ -1,1573 +1,1023 @@
 <!DOCTYPE html>
-<!-- saved from url=(0053)file:///C:/Users/WAREHOUSE-PC/Downloads/index_92.html -->
-<html lang="en" data-theme="dark"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IT Ticketing System</title>
-<link href="./index_files/css2" rel="stylesheet">
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Desk</title>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<script>
+// Apply the saved theme before first paint so the page never flashes.
+(function () {
+  var t;
+  try { t = localStorage.getItem('it-desk-theme'); } catch (e) {}
+  if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <style>
-  /* ── Dark Theme (default) ── */
-  :root,
+  /* ── Themes ── */
+  :root, [data-theme="light"] {
+    color-scheme: light;
+    --bg: #ffffff; --surface: #ffffff; --surface2: #f2f5f5; --border: #dde3e3; --field: #b9c4c5;
+    --text: #14201f; --muted: #586867;
+    --accent: #0b6670; --accent-hover: #084f57; --on-accent: #ffffff;
+    --side: #103d43; --side-text: #c3d8d9; --side-strong: #ffffff; --side-active: #1d5960; --side-line: #24555b;
+    --open: #1b5da6; --progress: #875500; --resolved: #1a7044; --closed: #586867;
+    --critical: #b3261e; --high: #a65300; --medium: #3f6c94; --low: #71807f;
+    --shadow: 0 16px 48px rgba(10, 35, 38, .22);
+  }
   [data-theme="dark"] {
-    --bg:        #0d0f14;
-    --surface:   #13161d;
-    --surface2:  #1c2030;
-    --border:    #272b38;
-    --accent:    #4f8ef7;
-    --accent2:   #7c5cfc;
-    --success:   #30d68c;
-    --warn:      #f5a623;
-    --danger:    #f74f4f;
-    --text:      #e8eaf0;
-    --muted:     #6b7280;
-    --mono:      'IBM Plex Mono', monospace;
-    --sans:      'Syne', sans-serif;
+    color-scheme: dark;
+    --bg: #121819; --surface: #192122; --surface2: #222c2d; --border: #2d393a; --field: #4b5b5c;
+    --text: #e6edec; --muted: #9babaa;
+    --accent: #62c3cc; --accent-hover: #85d5dc; --on-accent: #062a2e;
+    --side: #0c2529; --side-text: #a5bfc1; --side-strong: #ffffff; --side-active: #17444a; --side-line: #1b3b3f;
+    --open: #7fb4f0; --progress: #e8b65c; --resolved: #6fcf9b; --closed: #9babaa;
+    --critical: #ff8a80; --high: #f0a35e; --medium: #8fb6d9; --low: #93a3a2;
+    --shadow: 0 16px 48px rgba(0, 0, 0, .55);
   }
-
-  /* ── Light Theme ── */
-  [data-theme="light"] {
-    --bg:        #f0f2f5;
-    --surface:   #ffffff;
-    --surface2:  #e8ecf2;
-    --border:    #d1d9e6;
-    --accent:    #2563eb;
-    --accent2:   #7c3aed;
-    --success:   #16a34a;
-    --warn:      #d97706;
-    --danger:    #dc2626;
-    --text:      #111827;
-    --muted:     #6b7280;
-    --mono:      'IBM Plex Mono', monospace;
-    --sans:      'Syne', sans-serif;
-  }
-
-  /* ── Slate / Discord-like Theme ── */
   [data-theme="slate"] {
-    --bg:        #313338;
-    --surface:   #2b2d31;
-    --surface2:  #1e1f22;
-    --border:    #3b3d43;
-    --accent:    #5865f2;
-    --accent2:   #eb459e;
-    --success:   #57f287;
-    --warn:      #fee75c;
-    --danger:    #ed4245;
-    --text:      #dbdee1;
-    --muted:     #949ba4;
-    --mono:      'IBM Plex Mono', monospace;
-    --sans:      'Syne', sans-serif;
+    color-scheme: dark;
+    --bg: #313338; --surface: #383a40; --surface2: #41444b; --border: #4a4d55; --field: #6a6e78;
+    --text: #eceef0; --muted: #b3b8c0;
+    --accent: #a9b2ff; --accent-hover: #c3c9ff; --on-accent: #1c2050;
+    --side: #1e1f22; --side-text: #b3b8c0; --side-strong: #ffffff; --side-active: #3a3d52; --side-line: #34363b;
+    --open: #9cc4f7; --progress: #f2cb78; --resolved: #86dcab; --closed: #b3b8c0;
+    --critical: #ff9d95; --high: #f7b77c; --medium: #a9c8e6; --low: #b3b8c0;
+    --shadow: 0 16px 48px rgba(0, 0, 0, .5);
   }
 
-  /* ── Theme Switcher ── */
-  .theme-switcher {
-    padding: 14px 12px;
-    border-top: 1px solid var(--border);
-  }
-  .theme-switcher-label {
-    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--muted); font-family: var(--mono);
-    padding: 0 4px; margin-bottom: 8px; display: block;
-  }
-  .theme-btns {
-    display: flex; gap: 6px;
-  }
-  .theme-btn {
-    flex: 1; display: flex; flex-direction: column; align-items: center;
-    gap: 5px; padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--surface2); cursor: pointer; transition: all .18s;
-    font-size: 10px; font-family: var(--mono); color: var(--muted);
-    font-weight: 600; letter-spacing: .04em;
-  }
-  .theme-btn:hover { border-color: var(--accent); color: var(--text); }
-  .theme-btn.active { border-color: var(--accent); background: rgba(79,142,247,.12); color: var(--accent); }
-  [data-theme="slate"] .theme-btn.active { background: rgba(88,101,242,.15); color: var(--accent); }
-  [data-theme="light"] .theme-btn.active { background: rgba(37,99,235,.1); color: var(--accent); }
-  .theme-dot {
-    width: 22px; height: 22px; border-radius: 6px; border: 2px solid transparent;
-    display: flex; align-items: center; justify-content: center; font-size: 12px;
-  }
-  .theme-btn.active .theme-dot { border-color: var(--accent); }
-  .theme-dot-dark  { background: #0d0f14; }
-  .theme-dot-light { background: #f0f2f5; border: 1px solid #d1d9e6; }
-  .theme-dot-slate { background: #313338; }
-
-  /* ── Signature ── */
-  .btn-sign-approved { color: var(--success) !important; border-color: var(--success) !important; }
-  #sigCanvas { touch-action: none; display: block; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: crosshair; }
-  .sig-existing { margin-bottom: 12px; }
-  .sig-existing p { font-size: 11px; color: var(--muted); margin: 0 0 4px; font-family: var(--mono); }
-  .sig-existing img { max-width: 100%; max-height: 80px; border-radius: 6px; background: #fff; padding: 4px; border: 1px solid var(--border); display: block; }
-  .sig-overlay {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.65);
-    backdrop-filter: blur(3px);
-    z-index: 1100;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .sig-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    width: 560px; max-width: 95vw;
-    overflow: hidden;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
-  }
-  .sig-card-header {
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border);
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .sig-card-header h3 { margin: 0; font-size: 15px; font-weight: 700; }
-  .sig-card-body { padding: 18px 20px; }
-  .sig-card-footer {
-    padding: 12px 20px;
-    border-top: 1px solid var(--border);
-    display: flex; justify-content: flex-end; gap: 8px; align-items: center;
-  }
-
-
-
+  /* ── Base ── */
+  *, *::before, *::after { box-sizing: border-box; }
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    min-height: 100vh;
-    overflow-x: hidden;
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', sans-serif;
+    font-variant-numeric: tabular-nums;
   }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  h1, h2, h3, p { margin: 0; }
+  svg { flex: none; }
+  .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .muted { color: var(--muted); }
 
   /* ── Sidebar ── */
   .sidebar {
-    position: fixed; top: 0; left: 0;
-    width: 240px; height: 100vh;
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    display: flex; flex-direction: column;
-    z-index: 300;
-    transform: translateX(0);
-    transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+    position: fixed; inset: 0 auto 0 0; width: 232px; z-index: 300;
+    display: flex; flex-direction: column; overflow-y: auto;
+    background: var(--side); color: var(--side-text);
+    transition: transform .2s ease, visibility .2s;
   }
-  .sidebar.collapsed {
-    transform: translateX(-100%);
+  .sidebar.collapsed { transform: translateX(-100%); visibility: hidden; }
+  .sidebar :focus-visible { outline-color: var(--side-strong); outline-offset: -2px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 18px 12px 18px 20px; color: var(--side-strong); font-size: 18px; font-weight: 650; }
+  .side-icon-btn { margin-left: auto; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--side-text); }
+  .side-icon-btn:hover { background: var(--side-active); color: var(--side-strong); }
+  .nav { flex: 1; padding: 4px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px;
+    border: 0; border-radius: 6px; background: none; text-align: left; font-weight: 500;
   }
-
-  /* Overlay that appears behind sidebar on mobile when open */
-  .sidebar-backdrop {
-    display: none;
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 299;
-    backdrop-filter: blur(2px);
-  }
+  .nav-item:hover { background: var(--side-active); color: var(--side-strong); }
+  .nav-item.active { background: var(--side-active); color: var(--side-strong); font-weight: 600; }
+  .nav-count { margin-left: auto; font-size: 13px; font-weight: 600; }
+  .side-foot { padding: 12px 10px 16px; border-top: 1px solid var(--side-line); display: grid; gap: 12px; }
+  .admin-toggle-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: none; font-weight: 500; text-align: left; }
+  .admin-toggle-btn:hover { background: var(--side-active); color: var(--side-strong); }
+  .switch { margin-left: auto; width: 34px; height: 20px; border-radius: 10px; border: 1.5px solid currentColor; position: relative; }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 11px; height: 11px; border-radius: 50%; background: currentColor; transition: transform .15s; }
+  .admin-toggle-btn[aria-checked="true"] { color: var(--side-strong); }
+  .admin-toggle-btn[aria-checked="true"] .switch { background: #2f9d68; border-color: #2f9d68; }
+  .admin-toggle-btn[aria-checked="true"] .switch::after { transform: translateX(14px); }
+  .theme-btns { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--side-line); border-radius: 6px; overflow: hidden; }
+  .theme-btn { min-height: 36px; border: 0; background: none; font-size: 13px; }
+  .theme-btn:hover { color: var(--side-strong); }
+  .theme-btn.active { background: var(--side-active); color: var(--side-strong); font-weight: 600; }
+  .sidebar-backdrop { display: none; position: fixed; inset: 0; z-index: 299; background: rgba(5, 18, 20, .5); }
   .sidebar-backdrop.visible { display: block; }
 
-  /* Hamburger button — lives in the topbar */
-  .hamburger {
-    position: fixed; top: 14px; left: 16px; z-index: 400;
-    width: 38px; height: 38px;
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 5px; cursor: pointer; transition: background 0.18s, border-color 0.18s;
-    padding: 0;
-  }
-  .hamburger:hover { background: var(--surface2); border-color: var(--accent); }
-  .hamburger span {
-    display: block; width: 18px; height: 2px;
-    background: var(--text); border-radius: 2px;
-    transition: transform 0.25s, opacity 0.25s, width 0.25s;
-  }
-  /* X state when sidebar is open */
-  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-  .hamburger.open span:nth-child(2) { opacity: 0; width: 0; }
-  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-  .logo {
-    padding: 28px 24px 20px;
-    border-bottom: 1px solid var(--border);
-  }
-  .logo-badge {
-    display: inline-flex; align-items: center; gap: 10px;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    padding: 8px 14px; border-radius: 8px;
-    font-weight: 800; font-size: 13px; letter-spacing: 0.04em;
-  }
-  .logo-badge svg { width:18px; height:18px; }
-  .logo-sub { margin-top: 8px; font-size: 11px; color: var(--muted); font-family: var(--mono); }
-
-  .nav { padding: 16px 12px; flex: 1; }
-  .nav-label {
-    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--muted); font-family: var(--mono);
-    padding: 0 12px; margin-bottom: 6px; margin-top: 16px;
-  }
-  .nav-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 14px; border-radius: 8px;
-    cursor: pointer; font-size: 14px; font-weight: 600;
-    color: var(--muted); transition: all .18s;
-    border: none; background: none; width: 100%; text-align: left;
-  }
-  .nav-item:hover { background: var(--surface2); color: var(--text); }
-  .nav-item.active {
-    background: rgba(79,142,247,.15);
-    color: var(--accent);
-    border-left: 3px solid var(--accent);
-    padding-left: 11px;
-  }
-  .nav-item svg { width:16px; height:16px; flex-shrink:0; }
-  .nav-item span { white-space: nowrap; overflow: hidden; text-overflow: clip; }
-
   /* ── Main ── */
-  .main {
-    margin-left: 240px;
-    padding: 32px 36px;
-    min-height: 100vh;
-    transition: margin-left 0.28s cubic-bezier(0.4,0,0.2,1);
-  }
-  .main.sidebar-collapsed { margin-left: 0; padding-top: 70px; }
-
+  .topbar { display: none; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 200; height: 56px; padding: 0 12px; background: var(--side); color: var(--side-strong); font-weight: 600; font-size: 17px; }
+  .topbar .side-icon-btn { margin: 0; color: inherit; }
+  .shell { margin-left: 232px; transition: margin-left .2s ease; }
+  .shell.sidebar-collapsed { margin-left: 0; }
+  .shell.sidebar-collapsed .topbar { display: flex; }
+  .main { max-width: 1360px; margin: 0 auto; padding: 32px 36px 56px; }
   .page { display: none; }
-  .page.active { display: block; animation: fadeIn .25s ease; }
-
-  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
-
-  /* ── Page Header ── */
-  .page-header {
-    display: flex; justify-content: space-between; align-items: flex-start;
-    margin-bottom: 28px; flex-wrap: wrap; gap: 12px;
-  }
-  .dash-grid { display: grid; grid-template-columns: 1fr 0.5fr; gap: 20px; }
-  .page-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
-  .page-sub { font-size: 13px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }
+  .page.active { display: block; }
+  .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+  h1 { font-size: 30px; line-height: 1.15; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+  .page-sub { margin-top: 6px; color: var(--muted); }
+  h2 { font-size: 17px; font-weight: 650; }
+  .link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .link:hover { color: var(--accent-hover); }
 
   /* ── Buttons ── */
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 10px 20px; border-radius: 8px; border: none;
-    font-family: var(--sans); font-weight: 700; font-size: 13px;
-    cursor: pointer; transition: all .18s; letter-spacing: 0.02em;
-  }
-  .btn svg { width:15px; height:15px; }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #fff;
-  }
-  .btn-primary:hover { opacity: .88; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79,142,247,.3); }
-  .btn-ghost {
-    background: var(--surface2); color: var(--text);
-    border: 1px solid var(--border);
-  }
-  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-  .btn-danger { background: rgba(247,79,79,.15); color: var(--danger); border: 1px solid rgba(247,79,79,.3); }
-  .btn-danger:hover { background: rgba(247,79,79,.25); }
-  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; font-weight: 600; white-space: nowrap; transition: background .12s, border-color .12s; }
+  .btn:disabled { opacity: .65; cursor: progress; }
+  .btn svg { width: 17px; height: 17px; }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ghost { background: var(--surface); border-color: var(--field); }
+  .btn-ghost:hover { background: var(--surface2); }
+  .btn-danger { background: none; border-color: var(--critical); color: var(--critical); }
+  .btn-danger:hover { background: color-mix(in srgb, var(--critical) 12%, transparent); }
 
-  /* ── Stat Cards ── */
-  .stats-grid {
-    display: grid; grid-template-columns: repeat(5, 1fr);
-    gap: 16px; margin-bottom: 28px;
-  }
-  .stat-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; padding: 24px 20px;
-    position: relative; overflow: hidden;
-    min-height: 110px; display: flex; flex-direction: column; justify-content: center;
-  }
-  .stat-card::before {
-    content:''; position:absolute; top:0; right:0;
-    width:80px; height:80px; border-radius: 50%;
-    transform: translate(30px,-30px);
-  }
-  .stat-card.blue::before  { background: rgba(79,142,247,.15); }
-  .stat-card.purple::before { background: rgba(124,92,252,.15); }
-  .stat-card.green::before  { background: rgba(48,214,140,.15); }
-  .stat-card.orange::before { background: rgba(245,166,35,.15); }
-  .stat-card.red::before    { background: rgba(247,79,79,.15); }
-  .stat-label { font-size: 11px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; }
-  .stat-value { font-size: 36px; font-weight: 800; margin-top: 8px; letter-spacing: -0.02em; line-height: 1.1; }
-  .stat-card.blue .stat-value  { color: var(--accent); }
-  .stat-card.purple .stat-value { color: var(--accent2); }
-  .stat-card.green .stat-value  { color: var(--success); }
-  .stat-card.orange .stat-value { color: var(--warn); }
-  .stat-card.red .stat-value    { color: var(--danger); }
+  /* ── Dashboard ── */
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow: hidden; margin-bottom: 32px; }
+  .stat { border: 0; border-left: 1px solid var(--border); background: none; padding: 16px 20px 18px; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+  .stat:first-child { border-left: 0; }
+  .stat:hover { background: var(--surface2); }
+  .stat:focus-visible { outline-offset: -3px; }
+  .stat-label { color: var(--muted); font-size: 14px; }
+  .stat-value { font-size: 34px; line-height: 1.1; font-weight: 650; letter-spacing: -.02em; }
+  .stat-value.alert { color: var(--critical); }
+  .dash-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .bars { display: grid; gap: 12px; margin-bottom: 32px; }
+  .bar-top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 4px; }
+  .bar-top b { font-weight: 600; }
+  .bar { height: 8px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
 
-  /* ── Ticket Table ── */
-  .toolbar {
-    display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;
-  }
-  .search-wrap {
-    position: relative; flex: 1; min-width: 220px;
-  }
-  .search-wrap svg {
-    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-    width: 15px; height: 15px; color: var(--muted);
-  }
-  .search-input {
-    width: 100%; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 8px; padding: 9px 12px 9px 36px;
-    color: var(--text); font-family: var(--mono); font-size: 13px;
-    outline: none; transition: border-color .18s;
-  }
-  .search-input:focus { border-color: var(--accent); }
-
-  .filter-select {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 8px; padding: 9px 14px;
-    color: var(--text); font-family: var(--sans); font-size: 13px;
-    cursor: pointer; outline: none;
-    flex: 1 1 140px; min-width: 0;
-  }
-
-  .table-wrap {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch;
-  }
-  .td-truncate { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* ── Ticket tables ── */
+  .table-wrap { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; }
-  thead { background: var(--surface2); }
-  th {
-    padding: 12px 16px; text-align: left;
-    font-size: 11px; font-family: var(--mono);
-    text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-  }
-  td {
-    padding: 13px 16px; font-size: 13px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: middle;
-  }
-  tr:last-child td { border-bottom: none; }
-  tbody tr { transition: background .12s; cursor: pointer; }
-  tbody tr:hover { background: var(--surface2); }
+  th { padding: 0 14px; height: 42px; text-align: left; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--surface2); white-space: nowrap; }
+  th button { border: 0; background: none; padding: 0; min-height: 42px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+  th button:hover { color: var(--text); }
+  th[aria-sort="ascending"] button::after { content: '↑'; }
+  th[aria-sort="descending"] button::after { content: '↓'; }
+  td { padding: 11px 14px; border-top: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+  tr[data-ticket-id] { cursor: pointer; }
+  tr[data-ticket-id]:hover { background: var(--surface2); }
+  tr[data-ticket-id]:focus-visible { outline-offset: -2px; }
+  .c-id, .c-date { color: var(--muted); white-space: nowrap; }
+  .c-subject { font-weight: 600; min-width: 180px; overflow-wrap: anywhere; }
+  .c-who { min-width: 150px; }
+  .c-ack { min-width: 140px; }
+  .c-who small { display: block; font-size: 13px; color: var(--muted); }
+  .status, .prio { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--c); }
+  .status { padding: 2px 9px; border-radius: 4px; background: color-mix(in srgb, var(--c) 13%, transparent); }
+  .prio::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: var(--c); }
+  .signed { display: inline-flex; align-items: center; gap: 5px; color: var(--resolved); }
+  .signed svg { width: 15px; height: 15px; }
+  .message { padding: 48px 20px; text-align: center; }
+  .message b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .message .btn { margin-top: 16px; }
+  .skel { display: block; height: 14px; border-radius: 3px; background: var(--surface2); animation: pulse 1.1s ease-in-out infinite alternate; }
+  @keyframes pulse { to { opacity: .45; } }
 
-  /* ── Badges ── */
-  .badge {
-    display: inline-block; padding: 3px 10px; border-radius: 20px;
-    font-size: 11px; font-weight: 700; font-family: var(--mono);
-    letter-spacing: .04em; white-space: nowrap;
-  }
-  .badge-open     { background: rgba(79,142,247,.15); color: var(--accent); }
-  .badge-progress { background: rgba(245,166,35,.15); color: var(--warn); }
-  .badge-resolved { background: rgba(48,214,140,.15); color: var(--success); }
-  .badge-closed   { background: rgba(107,114,128,.15); color: var(--muted); }
-  .badge-critical { background: rgba(247,79,79,.15); color: var(--danger); }
-  .badge-high     { background: rgba(245,166,35,.15); color: var(--warn); }
-  .badge-medium   { background: rgba(79,142,247,.15); color: var(--accent); }
-  .badge-low      { background: rgba(48,214,140,.15); color: var(--success); }
+  .tabs { scrollbar-width: none; display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; overflow-x: auto; }
+  .tab { border: 0; background: none; min-height: 44px; padding: 0 14px; color: var(--muted); font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
+  .tab:hover { color: var(--text); }
+  .tab:focus-visible { outline-offset: -2px; }
+  .tab[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+  .tab span { margin-left: 5px; font-weight: 500; color: var(--muted); }
+  .toolbar { display: flex; gap: 10px; margin-bottom: 14px; }
+  .search-wrap { position: relative; flex: 1; }
+  .search-wrap svg { position: absolute; left: 12px; top: 12px; color: var(--muted); pointer-events: none; }
+  .search-wrap .form-input { padding-left: 38px; }
+  .toolbar select { width: 180px; }
+  .list-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 2px; color: var(--muted); font-size: 14px; flex-wrap: wrap; }
 
-  /* ── Modal ── */
-  .overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,.6);
-    backdrop-filter: blur(4px); z-index: 999;
-    display: none; align-items: center; justify-content: center;
-    padding: 20px;
-  }
+  /* ── Forms ── */
+  .form-input { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid var(--field); border-radius: 6px; background: var(--surface); }
+  .form-input::placeholder { color: var(--muted); opacity: 1; }
+  .form-input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+  .form-input.invalid { border-color: var(--critical); }
+  textarea.form-input { min-height: 120px; resize: vertical; display: block; }
+  .form-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .form-label small { font-weight: 400; font-size: 13px; color: var(--muted); }
+  .field-error { margin-top: 5px; color: var(--critical); font-size: 13px; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .full { grid-column: 1 / -1; }
+  .form-page { max-width: 720px; }
+  .form-actions { display: flex; gap: 10px; margin-top: 24px; }
+
+  /* ── Ticket panel ── */
+  .overlay { position: fixed; inset: 0; z-index: 900; background: rgba(5, 18, 20, .5); display: none; justify-content: flex-end; }
   .overlay.open { display: flex; }
-  .modal {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; width: 100%; max-width: 680px;
-    max-height: 90vh; overflow-y: auto;
-    animation: slideUp .25s ease;
-  }
-  @keyframes slideUp { from { transform:translateY(20px); opacity:0; } to { transform:none; opacity:1; } }
+  .modal { width: 560px; max-width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--surface); box-shadow: var(--shadow); animation: panel .18s ease-out; outline: 0; }
+  @keyframes panel { from { transform: translateX(32px); opacity: 0; } }
+  .modal-header { display: flex; justify-content: space-between; gap: 16px; padding: 22px 16px 18px 28px; border-bottom: 1px solid var(--border); }
+  .modal-title { font-size: 21px; line-height: 1.25; font-weight: 650; overflow-wrap: anywhere; }
+  .modal-close { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--muted); }
+  .modal-close:hover { background: var(--surface2); color: var(--text); }
+  .modal-body { flex: 1; overflow-y: auto; padding: 22px 28px 28px; }
+  .modal-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 14px 28px; border-top: 1px solid var(--border); }
+  .chips { display: flex; gap: 16px; align-items: center; margin-bottom: 20px; }
+  .details { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px 16px; margin: 0; }
+  .details dt { color: var(--muted); }
+  .details dd { margin: 0; overflow-wrap: anywhere; }
+  .block { margin-top: 24px; }
+  .block h3 { font-size: 15px; font-weight: 650; margin-bottom: 6px; }
+  .block p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .signature-img { display: block; max-width: 100%; max-height: 80px; margin-top: 8px; padding: 4px; background: #fff; border: 1px solid var(--border); border-radius: 4px; }
+  .admin-block { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .admin-block h3 { font-size: 17px; font-weight: 650; margin-bottom: 16px; }
+  .modal-readonly .admin-only { display: none; }
+  #delete-btn { margin-right: auto; }
 
-  .modal-header {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 24px 28px; border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; background: var(--surface); z-index: 1;
-  }
-  .modal-title { font-size: 18px; font-weight: 800; }
-  .modal-close {
-    background: none; border: none; color: var(--muted);
-    cursor: pointer; padding: 4px; border-radius: 6px;
-    transition: color .15s;
-  }
-  .modal-close:hover { color: var(--text); }
-  .modal-body { padding: 24px 28px; }
+  /* ── Signature ── */
+  .sig-overlay, .pin-overlay { position: fixed; inset: 0; background: rgba(5, 18, 20, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .sig-overlay { z-index: 1100; }
+  .sig-card { width: 560px; max-width: 100%; max-height: 100%; overflow-y: auto; background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); }
+  .sig-card-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 14px 14px 22px; border-bottom: 1px solid var(--border); }
+  .sig-card-header h3 { font-size: 18px; font-weight: 650; }
+  .sig-card-body { padding: 20px 22px; }
+  .sig-card-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--border); }
+  .sig-existing { margin-bottom: 12px; }
+  .sig-existing img { display: block; max-width: 100%; max-height: 80px; margin-top: 8px; padding: 4px; background: #fff; border: 1px solid var(--border); border-radius: 4px; }
+  #sigCanvas { display: block; width: 100%; touch-action: none; background: #fff; border: 1px solid var(--field); border-radius: 6px; cursor: crosshair; }
 
-  /* ── Form ── */
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .form-group { display: flex; flex-direction: column; gap: 6px; }
-  .form-group.full { grid-column: 1/-1; }
-  .form-label { font-size: 12px; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-
-  .form-input, .form-select, .form-textarea {
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 10px 14px;
-    color: var(--text); font-family: var(--sans); font-size: 14px;
-    outline: none; transition: border-color .18s;
-    width: 100%;
-  }
-  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
-  .form-textarea { resize: vertical; min-height: 100px; }
-
-  .form-footer {
-    display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
-    padding: 20px 28px; border-top: 1px solid var(--border);
-    position: sticky; bottom: 0; background: var(--surface);
-  }
-
-  /* ── View Ticket Modal ── */
-  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
-  .detail-item { background: var(--bg); border-radius: 8px; padding: 12px 14px; }
-  .detail-item.full { grid-column: 1/-1; }
-  .detail-key { font-size: 11px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; margin-bottom: 4px; }
-  .detail-val { font-size: 14px; font-weight: 600; }
-
-  .section-divider {
-    font-size: 11px; font-family: var(--mono); text-transform: uppercase;
-    letter-spacing: .1em; color: var(--muted); margin: 20px 0 12px;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .section-divider::after { content:''; flex:1; height:1px; background: var(--border); }
+  /* ── PIN ── */
+  .pin-overlay { z-index: 1200; display: none; }
+  .pin-overlay.open { display: flex; }
+  .pin-box { width: 320px; max-width: 100%; padding: 28px; text-align: center; background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); }
+  .pin-title { font-size: 20px; font-weight: 650; }
+  .pin-sub { margin-top: 4px; color: var(--muted); font-size: 14px; }
+  .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 22px 0 8px; }
+  .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--field); }
+  .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+  .pin-dot.error { background: var(--critical); border-color: var(--critical); }
+  .pin-error-msg { min-height: 22px; margin-bottom: 10px; font-size: 14px; color: var(--critical); }
+  .pin-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pin-key { height: 52px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface2); font-size: 19px; font-weight: 600; }
+  .pin-key:hover { border-color: var(--accent); }
+  .pin-key:active { background: var(--accent); color: var(--on-accent); }
+  .pin-key.del { font-size: 14px; background: none; }
 
   /* ── Toast ── */
-  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
-  .toast {
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 10px; padding: 12px 18px;
-    font-size: 13px; font-weight: 600; min-width: 260px;
-    display: flex; align-items: center; gap: 10px;
-    animation: toastIn .3s ease;
-    box-shadow: 0 8px 30px rgba(0,0,0,.4);
-  }
-  @keyframes toastIn { from { transform:translateX(30px); opacity:0; } to { transform:none; opacity:1; } }
-  .toast.success { border-left: 4px solid var(--success); }
-  .toast.error   { border-left: 4px solid var(--danger); }
-  .toast.info    { border-left: 4px solid var(--accent); }
-
-  /* ── Empty State ── */
-  .empty {
-    text-align: center; padding: 60px 20px; color: var(--muted);
-  }
-  .empty svg { width:48px; height:48px; margin-bottom: 16px; opacity:.4; }
-  .empty-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
-
-  /* ── Loading ── */
-  .spinner {
-    width: 22px; height: 22px; border: 2px solid var(--border);
-    border-top-color: var(--accent); border-radius: 50%;
-    animation: spin .7s linear infinite; margin: 0 auto;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .ticket-id-mono { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .toast-container { position: fixed; left: 256px; bottom: 24px; z-index: 2000; display: grid; gap: 10px; max-width: calc(100vw - 32px); }
+  .toast { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-radius: 6px; background: #14201f; color: #fff; font-weight: 500; box-shadow: var(--shadow); max-width: 420px; }
+  .toast svg { color: #8fd3da; }
+  .toast.success svg { color: #6fcf9b; }
+  .toast.error svg { color: #ff8a80; }
 
   /* ── Responsive ── */
-  /* ── PIN Modal ── */
-  .pin-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,.7);
-    backdrop-filter: blur(6px); z-index: 1200;
-    display: none; align-items: center; justify-content: center;
-  }
-  .pin-overlay.open { display: flex; }
-  .pin-box {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; padding: 36px 32px; width: 320px; max-width: 92vw;
-    text-align: center; animation: slideUp .22s ease;
-  }
-  .pin-icon {
-    width: 48px; height: 48px; border-radius: 12px;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 16px;
-  }
-  .pin-title { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
-  .pin-sub { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-bottom: 24px; }
-  .pin-dots {
-    display: flex; justify-content: center; gap: 12px; margin-bottom: 24px;
-  }
-  .pin-dot {
-    width: 14px; height: 14px; border-radius: 50%;
-    border: 2px solid var(--border); background: transparent;
-    transition: all .15s;
-  }
-  .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
-  .pin-dot.error  { background: var(--danger); border-color: var(--danger); }
-  .pin-keypad {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-  }
-  .pin-key {
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 10px; padding: 14px; font-size: 18px; font-weight: 700;
-    cursor: pointer; transition: all .15s; color: var(--text);
-    font-family: var(--mono);
-  }
-  .pin-key:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.05); }
-  .pin-key:active { transform: scale(.97); }
-  .pin-key.del { font-size: 14px; color: var(--muted); }
-  .pin-key.del:hover { background: rgba(247,79,79,.15); border-color: var(--danger); color: var(--danger); }
-  .pin-error-msg { font-size: 12px; color: var(--danger); font-family: var(--mono); margin-top: 12px; min-height: 16px; }
-
-  /* ── Admin Mode Toggle ── */
-  .admin-toggle {
-    padding: 12px;
-    border-top: 1px solid var(--border);
-  }
-  .admin-toggle-btn {
-    display: flex; align-items: center; gap: 10px;
-    width: 100%; padding: 10px 12px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--surface2);
-    cursor: pointer; transition: all .18s; font-family: var(--sans);
-    font-size: 13px; font-weight: 700; color: var(--muted);
-    text-align: left;
-  }
-  .admin-toggle-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
-  .admin-toggle-btn:hover { border-color: var(--accent); color: var(--text); }
-  .admin-toggle-btn.active {
-    background: rgba(48,214,140,.1);
-    border-color: var(--success);
-    color: var(--success);
-  }
-  .admin-pill {
-    margin-left: auto; font-size: 10px; font-family: var(--mono);
-    padding: 2px 7px; border-radius: 20px; font-weight: 700;
-    background: var(--surface); border: 1px solid var(--border);
-    letter-spacing: .04em;
-  }
-  .admin-toggle-btn.active .admin-pill {
-    background: rgba(48,214,140,.15); border-color: var(--success); color: var(--success);
-  }
-
-  /* ── Read-only modal state ── */
-  .modal-readonly .form-input,
-  .modal-readonly .form-select,
-  .modal-readonly .form-textarea {
-    opacity: .55; pointer-events: none; cursor: default;
-  }
-  .modal-readonly #delete-btn,
-  .modal-readonly #save-btn {
-    display: none;
-  }
-  .readonly-notice {
-    display: none; align-items: center; gap: 8px;
-    padding: 10px 14px; border-radius: 8px; margin-bottom: 16px;
-    background: rgba(107,114,128,.1); border: 1px solid var(--border);
-    font-size: 12px; font-family: var(--mono); color: var(--muted);
-  }
-  .modal-readonly .readonly-notice { display: flex; }
-
-  @media (max-width: 1100px) {
-    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 1150px) {
+    .dash-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .breakdowns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   }
   @media (max-width: 900px) {
-    /* On smaller screens sidebar is always an overlay drawer */
-    .main { margin-left: 0; padding: 70px 20px 20px; }
-    .main.sidebar-collapsed { margin-left: 0; padding-top: 70px; }
-    .form-grid { grid-template-columns: 1fr; }
-    .detail-grid { grid-template-columns: 1fr; }
-    .stats-grid { grid-template-columns: repeat(2, 1fr); }
-    .dash-grid { grid-template-columns: 1fr; }
-    .toolbar { flex-direction: column; align-items: stretch; }
-    .search-wrap { min-width: 0; }
-    .modal-header, .modal-body, .form-footer { padding-left: 18px; padding-right: 18px; }
+    .shell { margin-left: 0; }
+    .topbar { display: flex; }
+    .main { padding: 24px 20px 48px; }
+    /* Top of the screen, clear of the panel's buttons */
+    .toast-container { left: 16px; right: 16px; top: 12px; bottom: auto; justify-items: center; }
   }
-  @media (min-width: 901px) {
-    /* On desktop, hamburger hidden when sidebar is open */
-    .hamburger:not(.open) { display: none; }
-    .sidebar-backdrop { display: none !important; }
+  @media (max-width: 760px) {
+    .form-input { font-size: 16px; }
+    h1 { font-size: 25px; }
+    .page-header .btn { min-height: 44px; }
+    .stats { grid-template-columns: repeat(6, 1fr); }
+    .stat { grid-column: span 2; padding: 12px 14px; }
+    .stat:nth-child(-n+2) { grid-column: span 3; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .stat:nth-child(3) { border-left: 0; }
+    .stat-value { font-size: 28px; }
+    .toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .search-wrap { grid-column: 1 / -1; }
+    .toolbar select { width: 100%; }
+    /* Each ticket becomes a compact card */
+    .tickets thead { display: none; }
+    .tickets, .tickets tbody { display: block; }
+    .tickets tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 13px 14px; border-top: 1px solid var(--border); }
+    .tickets tr:first-child { border-top: 0; }
+    .tickets td { border: 0; padding: 0; min-width: 0; }
+    .tickets td[colspan] { width: 100%; }
+    .tickets .c-subject { order: -1; flex: 0 0 100%; font-size: 15px; }
+    .tickets .c-category, .tickets .c-ack.none { display: none; }
+    .tickets .c-who small { display: inline; }
+    .tickets .c-who small::before { content: ' · '; }
   }
-  @media (max-width: 480px) {
-    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .stat-card { padding: 16px 14px; min-height: 90px; }
-    .stat-value { font-size: 26px; }
-    .page-title { font-size: 22px; }
+  @media (max-width: 520px) {
+    .form-grid, .breakdowns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .modal-header { padding-left: 18px; }
+    .modal-body { padding: 18px; }
+    .modal-foot { padding: 12px 18px; }
+    .details { grid-template-columns: 108px minmax(0, 1fr); }
   }
-
-  /* ── Mobile card-style tables ── */
-  @media (max-width: 640px) {
-    .table-wrap table thead { position: absolute; left: -9999px; top: -9999px; }
-    .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; }
-    .table-wrap tbody tr {
-      border-bottom: 1px solid var(--border); padding: 12px 14px;
-    }
-    .table-wrap tbody tr:hover { background: none; }
-    .table-wrap td {
-      border-bottom: none; padding: 6px 0 6px 44%; position: relative;
-      text-align: left; min-height: 20px;
-    }
-    .table-wrap td.td-truncate { max-width: none; overflow: visible; text-overflow: clip; white-space: normal; }
-    .table-wrap td[data-label]::before {
-      content: attr(data-label);
-      position: absolute; left: 0; top: 6px; width: 40%;
-      font-size: 10px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: .06em; color: var(--muted); font-family: var(--mono);
-      white-space: normal;
-    }
-    .table-wrap td:empty::before { content: none; }
-    /* Empty-state / spinner rows span the full row, no label column */
-    .table-wrap td[colspan] { padding-left: 0; }
-    .table-wrap td[colspan]::before { content: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
-<!-- Backdrop for mobile overlay -->
+<!-- Shared icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-desk" viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H5a1 1 0 0 1-1-1zM20 13h-3v6h2a1 1 0 0 0 1-1zM18 19c0 2-2 3-5 3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 0 0-2 2v3a2 2 0 0 1 0 4v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3a2 2 0 0 1 0-4V7a2 2 0 0 0-2-2z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M17 18l-6-6 6-6M7 6v12"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.8-4.8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16h.01"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+</svg>
+
 <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
 
-<!-- Hamburger Button -->
-<button class="hamburger open" id="hamburger-btn" onclick="toggleSidebar()" title="Toggle menu">
-  <span></span>
-  <span></span>
-  <span></span>
-</button>
-
-<!-- Sidebar -->
-<aside class="sidebar">
-  <div class="logo">
-    <div class="logo-badge">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"></path>
-      </svg>
-      IT DESK
-    </div>
-    <div class="logo-sub">Support &amp; Ticketing</div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <svg class="icon" style="width:24px;height:24px"><use href="#i-desk"/></svg>
+    IT Desk
+    <button class="side-icon-btn" onclick="toggleSidebar()" aria-label="Hide menu" title="Hide menu"><svg class="icon"><use href="#i-collapse"/></svg></button>
   </div>
-
   <nav class="nav">
-    <div class="nav-label">Menu</div>
-    <button class="nav-item active" onclick="navigate(&#39;dashboard&#39;)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-      <span>Dashboard</span>
-    </button>
-    <button class="nav-item" onclick="navigate(&#39;tickets&#39;)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 0 0-2 2v3a2 2 0 0 1 0 4v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3a2 2 0 0 1 0-4V7a2 2 0 0 0-2-2H5z"></path></svg>
-      <span>All Tickets</span>
-    </button>
-    <button class="nav-item" onclick="navigate(&#39;new-ticket&#39;)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
-      <span>New Ticket</span>
-    </button>
-
-    <div class="nav-label">System</div>
-    <button class="nav-item" onclick="pinPurpose=&#39;settings&#39;; openPinModal()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-      <span>Settings</span>
-    </button>
-
-    <div class="nav-label">Filter</div>
-    <button class="nav-item" onclick="navigate(&#39;tickets&#39;, &#39;Open&#39;)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-      <span>Open</span>
-    </button>
-    <button class="nav-item" onclick="navigate(&#39;tickets&#39;, &#39;In Progress&#39;)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-      <span>In Progress</span>
-    </button>
-    <button class="nav-item" onclick="navigate(&#39;tickets&#39;, &#39;Resolved&#39;)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-      <span>Resolved</span>
-    </button>
+    <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')"><svg class="icon"><use href="#i-grid"/></svg>Dashboard</button>
+    <button class="nav-item" data-page="tickets" onclick="navigate('tickets', '')"><svg class="icon"><use href="#i-ticket"/></svg>Tickets<span class="nav-count" id="nav-count" title="Unresolved tickets"></span></button>
+    <button class="nav-item" data-page="new-ticket" onclick="navigate('new-ticket')"><svg class="icon"><use href="#i-plus"/></svg>New ticket</button>
+    <button class="nav-item" data-page="settings" onclick="pinPurpose='settings'; openPinModal()"><svg class="icon"><use href="#i-gear"/></svg>Settings</button>
   </nav>
-
-  <!-- Admin Mode Toggle -->
-  <div class="admin-toggle">
-    <button class="admin-toggle-btn" id="admin-toggle-btn" onclick="handleAdminToggle()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-      <span id="admin-toggle-label">Admin Mode</span>
-      <span class="admin-pill" id="admin-pill">OFF</span>
-    </button>
-  </div>
-
-  <!-- Theme Switcher -->
-  <div class="theme-switcher">
-    <span class="theme-switcher-label">Theme</span>
-    <div class="theme-btns">
-      <button class="theme-btn active" id="theme-btn-dark" onclick="setTheme(&#39;dark&#39;)" title="Dark">
-        <div class="theme-dot theme-dot-dark">🌙</div>
-        Dark
-      </button>
-      <button class="theme-btn" id="theme-btn-light" onclick="setTheme(&#39;light&#39;)" title="Light">
-        <div class="theme-dot theme-dot-light">☀️</div>
-        Light
-      </button>
-      <button class="theme-btn" id="theme-btn-slate" onclick="setTheme(&#39;slate&#39;)" title="Slate">
-        <div class="theme-dot theme-dot-slate">💬</div>
-        Slate
-      </button>
+  <div class="side-foot">
+    <button class="admin-toggle-btn" id="admin-toggle-btn" role="switch" aria-checked="false" onclick="handleAdminToggle()"><svg class="icon"><use href="#i-shield"/></svg>Admin mode<span class="switch"></span></button>
+    <div class="theme-btns" role="group" aria-label="Theme">
+      <button class="theme-btn" id="theme-btn-light" onclick="setTheme('light')">Light</button>
+      <button class="theme-btn" id="theme-btn-dark" onclick="setTheme('dark')">Dark</button>
+      <button class="theme-btn" id="theme-btn-slate" onclick="setTheme('slate')">Slate</button>
     </div>
   </div>
 </aside>
 
-<!-- Main Content -->
+<div class="shell" id="shell">
+<div class="topbar">
+  <button class="side-icon-btn" onclick="toggleSidebar()" aria-label="Show menu"><svg class="icon" style="width:22px;height:22px"><use href="#i-menu"/></svg></button>
+  IT Desk
+</div>
+
 <main class="main">
 
   <!-- Dashboard -->
   <section class="page active" id="page-dashboard">
     <div class="page-header">
       <div>
-        <div class="page-title">Dashboard</div>
-        <div class="page-sub">Overview of all IT support tickets</div>
+        <h1 id="dash-title">IT support tickets</h1>
+        <p class="page-sub sync-note">Loading tickets…</p>
       </div>
-      <button class="btn btn-primary" onclick="navigate(&#39;new-ticket&#39;)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-        New Ticket
-      </button>
+      <button class="btn btn-primary" onclick="navigate('new-ticket')"><svg class="icon"><use href="#i-plus"/></svg>New ticket</button>
     </div>
 
-    <div class="stats-grid">
-      <div class="stat-card blue">
-        <div class="stat-label">Total Tickets</div>
-        <div class="stat-value" id="stat-total">0</div>
-      </div>
-      <div class="stat-card purple">
-        <div class="stat-label">Open</div>
-        <div class="stat-value" id="stat-open">0</div>
-      </div>
-      <div class="stat-card orange">
-        <div class="stat-label">In Progress</div>
-        <div class="stat-value" id="stat-progress">0</div>
-      </div>
-      <div class="stat-card green">
-        <div class="stat-label">Resolved</div>
-        <div class="stat-value" id="stat-resolved">0</div>
-      </div>
-      <div class="stat-card red">
-        <div class="stat-label">Critical</div>
-        <div class="stat-value" id="stat-critical">0</div>
-      </div>
+    <div class="stats">
+      <button class="stat" onclick="navigate('tickets', '')"><span class="stat-label">All tickets</span><span class="stat-value" id="stat-total">–</span></button>
+      <button class="stat" onclick="navigate('tickets', 'Open')"><span class="stat-label">Open</span><span class="stat-value" id="stat-open">–</span></button>
+      <button class="stat" onclick="navigate('tickets', 'In Progress')"><span class="stat-label">In progress</span><span class="stat-value" id="stat-progress">–</span></button>
+      <button class="stat" onclick="navigate('tickets', 'Resolved')"><span class="stat-label">Resolved</span><span class="stat-value" id="stat-resolved">–</span></button>
+      <button class="stat" onclick="navigate('tickets', '', 'Critical')"><span class="stat-label">Critical</span><span class="stat-value" id="stat-critical">–</span></button>
     </div>
 
     <div class="dash-grid">
-      <!-- Recent Tickets -->
       <div>
-        <div style="font-size:14px;font-weight:700;margin-bottom:12px;">Recent Tickets</div>
+        <div class="section-head"><h2>Recent tickets</h2><button class="link" onclick="navigate('tickets', '')">View all</button></div>
         <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>ID</th><th>Subject</th><th>Priority</th><th>Status</th></tr>
-            </thead>
-            <tbody id="recent-tickets-body"><tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No tickets yet</td></tr></tbody>
+          <table class="tickets">
+            <thead><tr><th>Ticket</th><th>Subject</th><th>Priority</th><th>Status</th><th>Submitted</th></tr></thead>
+            <tbody id="recent-tickets-body"></tbody>
           </table>
         </div>
       </div>
-
-      <!-- Category Breakdown -->
-      <div>
-        <div style="font-size:14px;font-weight:700;margin-bottom:12px;">By Category</div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Category</th><th>Count</th></tr></thead>
-            <tbody id="category-body"><tr><td colspan="2" style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No data yet</td></tr></tbody>
-          </table>
-        </div>
+      <div class="breakdowns">
+        <div><div class="section-head"><h2>By category</h2></div><div class="bars" id="category-body"></div></div>
+        <div><div class="section-head"><h2>By department</h2></div><div class="bars" id="department-body"></div></div>
       </div>
     </div>
   </section>
 
-  <!-- All Tickets -->
+  <!-- Tickets -->
   <section class="page" id="page-tickets">
     <div class="page-header">
       <div>
-        <div class="page-title">Tickets</div>
-        <div class="page-sub">All submitted IT support requests</div>
+        <h1>Tickets</h1>
+        <p class="page-sub sync-note">Loading tickets…</p>
       </div>
-      <button class="btn btn-primary" onclick="navigate(&#39;new-ticket&#39;)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-        New Ticket
-      </button>
+      <button class="btn btn-primary" onclick="navigate('new-ticket')"><svg class="icon"><use href="#i-plus"/></svg>New ticket</button>
     </div>
+
+    <div class="tabs" id="status-tabs" role="group" aria-label="Filter by status"></div>
 
     <div class="toolbar">
       <div class="search-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <input class="search-input" type="text" id="search-input" placeholder="Search tickets..." oninput="filterTickets()">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input class="form-input" type="search" id="search-input" placeholder="Search tickets" aria-label="Search tickets" oninput="filterTickets()">
       </div>
-      <select class="filter-select" id="filter-status" onchange="filterTickets()">
-        <option value="">All Status</option>
-        <option>Open</option>
-        <option>In Progress</option>
-        <option>Resolved</option>
-        <option>Closed</option>
+      <select class="form-input" id="filter-priority" aria-label="Priority" onchange="filterTickets()">
+        <option value="">All priorities</option>
+        <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
       </select>
-      <select class="filter-select" id="filter-priority" onchange="filterTickets()">
-        <option value="">All Priority</option>
-        <option>Critical</option>
-        <option>High</option>
-        <option>Medium</option>
-        <option>Low</option>
-      </select>
-      <select class="filter-select" id="filter-category" onchange="filterTickets()">
-        <option value="">All Categories</option>
-        <option>Hardware</option>
-        <option>Software</option>
-        <option>Network</option>
-        <option>Accounts &amp; Access</option>
-        <option>Email</option>
-        <option>Printer</option>
-        <option>Other</option>
+      <select class="form-input" id="filter-category" aria-label="Category" onchange="filterTickets()">
+        <option value="">All categories</option>
+        <option>Hardware</option><option>Software</option><option>Network</option><option>Accounts &amp; Access</option><option>Email</option><option>Printer</option><option>Other</option>
       </select>
     </div>
 
     <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Ticket ID</th>
-            <th>Date</th>
-            <th>Requester</th>
-            <th>Department</th>
-            <th>Category</th>
-            <th>Subject</th>
-            <th>Priority</th>
-            <th>Status</th>
-            <th>Acknowledged By</th>
-          </tr>
-        </thead>
-        <tbody id="tickets-body">
-          <tr><td colspan="9" style="text-align:center;padding:40px;"><div class="spinner"></div></td></tr>
-        </tbody>
+      <table class="tickets">
+        <thead><tr id="sort-row">
+          <th><button data-sort="Ticket ID">Ticket</button></th>
+          <th><button data-sort="Subject">Subject</button></th>
+          <th><button data-sort="Requester Name">Requester</button></th>
+          <th><button data-sort="Category">Category</button></th>
+          <th><button data-sort="Priority">Priority</button></th>
+          <th><button data-sort="Status">Status</button></th>
+          <th><button data-sort="Date Submitted">Submitted</button></th>
+          <th><button data-sort="Acknowledged By">Acknowledged by</button></th>
+        </tr></thead>
+        <tbody id="tickets-body"></tbody>
       </table>
     </div>
+    <div class="list-foot" id="list-foot"></div>
   </section>
 
   <!-- New Ticket -->
   <section class="page" id="page-new-ticket">
-    <div class="page-header">
-      <div>
-        <div class="page-title">New Ticket</div>
-        <div class="page-sub">Submit an IT support request</div>
+    <div class="form-page">
+      <div class="page-header">
+        <div>
+          <h1>New ticket</h1>
+          <p class="page-sub">Tell us what's wrong and the IT team will follow up.</p>
+        </div>
       </div>
-    </div>
-
-    <div style="max-width:700px;">
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;">
+      <form id="ticket-form" novalidate onsubmit="event.preventDefault(); submitNewTicket()">
         <div class="form-grid">
-          <div class="form-group">
-            <label class="form-label">Requester Name *</label>
-            <input class="form-input" type="text" id="f-name" placeholder="Your full name">
+          <div>
+            <label class="form-label" for="f-name">Your name</label>
+            <input class="form-input" type="text" id="f-name" autocomplete="name" required>
           </div>
-          <div class="form-group">
-            <label class="form-label">Department *</label>
-            <select class="form-select" id="f-dept">
+          <div>
+            <label class="form-label" for="f-dept">Department</label>
+            <select class="form-input" id="f-dept" required>
               <option value="">Select department</option>
-              <option>IT</option>
-              <option>HR</option>
-              <option>Accounting</option>
-              <option>Operations</option>
-              <option>Sales</option>
-              <option>Marketing</option>
-              <option>Admin</option>
-              <option>Management</option>
-              <option>RDU</option>
-              <option>Warehouse</option>
-              <option>Other</option>
+              <option>IT</option><option>HR</option><option>Accounting</option><option>Operations</option><option>Sales</option><option>Marketing</option><option>Admin</option><option>Management</option><option>RDU</option><option>Warehouse</option><option>Other</option>
             </select>
           </div>
-          <div class="form-group full">
-            <label class="form-label">Email Address</label>
-            <input class="form-input" type="email" id="f-email" placeholder="you@company.com">
+          <div class="full">
+            <label class="form-label" for="f-email">Email <small>(optional, to receive a confirmation)</small></label>
+            <input class="form-input" type="email" id="f-email" autocomplete="email" placeholder="you@company.com">
           </div>
-          <div class="form-group">
-            <label class="form-label">Category *</label>
-            <select class="form-select" id="f-category">
+          <div>
+            <label class="form-label" for="f-category">Category</label>
+            <select class="form-input" id="f-category" required>
               <option value="">Select category</option>
-              <option>Hardware</option>
-              <option>Software</option>
-              <option>Network</option>
-              <option>Accounts &amp; Access</option>
-              <option>Email</option>
-              <option>Printer</option>
-              <option>Other</option>
+              <option>Hardware</option><option>Software</option><option>Network</option><option>Accounts &amp; Access</option><option>Email</option><option>Printer</option><option>Other</option>
             </select>
           </div>
-          <div class="form-group">
-            <label class="form-label">Priority *</label>
-            <select class="form-select" id="f-priority">
+          <div>
+            <label class="form-label" for="f-priority">Priority</label>
+            <select class="form-input" id="f-priority" required>
               <option value="">Select priority</option>
-              <option>Low</option>
-              <option>Medium</option>
-              <option>High</option>
-              <option>Critical</option>
+              <option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
             </select>
           </div>
-          <div class="form-group full">
-            <label class="form-label">Subject *</label>
-            <input class="form-input" type="text" id="f-subject" placeholder="Brief description of the issue">
+          <div class="full">
+            <label class="form-label" for="f-subject">Subject</label>
+            <input class="form-input" type="text" id="f-subject" placeholder="Short summary of the issue" required>
           </div>
-          <div class="form-group full">
-            <label class="form-label">Description *</label>
-            <textarea class="form-textarea" id="f-desc" placeholder="Provide detailed information: What happened? When did it start? What steps have you tried?"></textarea>
+          <div class="full">
+            <label class="form-label" for="f-desc">Description</label>
+            <textarea class="form-input" id="f-desc" placeholder="What happened, when it started, and anything you have already tried" required></textarea>
           </div>
         </div>
-
-        <div style="display:flex;gap:10px;margin-top:20px;">
-          <button class="btn btn-primary" onclick="submitNewTicket()" id="submit-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-            Submit Ticket
-          </button>
-          <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="submit-btn">Submit ticket</button>
+          <button class="btn btn-ghost" type="button" onclick="clearForm()">Clear</button>
         </div>
-      </div>
+      </form>
     </div>
   </section>
 
   <!-- Settings -->
   <section class="page" id="page-settings">
-    <div class="page-header">
-      <div>
-        <div class="page-title">Settings</div>
-        <div class="page-sub">System configuration</div>
-      </div>
-    </div>
-
-    <div style="max-width:600px;">
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;">
-
-        <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);color:var(--muted);margin-bottom:16px;">Google Apps Script</div>
-
-        <div class="form-group" style="margin-bottom:20px;">
-          <label class="form-label">Web App URL</label>
-          <input class="form-input" type="text" id="settings-gas-url" placeholder="https://script.google.com/macros/s/.../exec" style="font-family:var(--mono);font-size:12px;">
-          <div style="font-size:11px;color:var(--muted);margin-top:6px;font-family:var(--mono);">
-            Paste your GAS deployment URL ending in /exec
-          </div>
-        </div>
-
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="saveGasUrl()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-            Save URL
-          </button>
-          <button class="btn btn-ghost" onclick="testGasUrl()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-            Test Connection
-          </button>
-          <span id="settings-status" style="font-size:12px;font-family:var(--mono);"></span>
-        </div>
-
-        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);">
-          <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);color:var(--muted);margin-bottom:12px;">Current Status</div>
-          <div id="settings-current-url" style="font-size:12px;font-family:var(--mono);color:var(--muted);word-break:break-all;padding:10px 14px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);"></div>
-        </div>
-
-        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);">
-          <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);color:var(--muted);margin-bottom:12px;">Security</div>
-          <button class="btn btn-ghost" onclick="changePin()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            Change PIN
-          </button>
-        </div>
-
-      </div>
-    </div>
+    <div class="page-header"><div><h1>Settings</h1></div></div>
+    <h2>PIN</h2>
+    <p class="muted" style="margin:4px 0 16px">Opens Settings and Admin mode in this browser.</p>
+    <button class="btn btn-ghost" onclick="changePin()">Change PIN</button>
   </section>
 
 </main>
+</div>
 
-<!-- View / Edit Ticket Modal -->
+<!-- Ticket panel -->
 <div class="overlay" id="ticket-modal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-subject" tabindex="-1">
     <div class="modal-header">
       <div>
-        <div class="modal-title" id="modal-subject">Ticket Detail</div>
-        <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:2px;" id="modal-ticketid"></div>
+        <div class="muted" id="modal-ticketid"></div>
+        <div class="modal-title" id="modal-subject"></div>
       </div>
-      <button class="modal-close" onclick="closeModal()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
+      <button class="modal-close" onclick="requestCloseModal()" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
     </div>
-    <div class="modal-body" id="modal-body">
-      <div class="readonly-notice">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-        View only — enable Admin Mode in the sidebar to make changes.
-      </div>
-      <!-- Populated by JS -->
-    </div>
-    <div class="form-footer">
-      <button class="btn btn-danger btn-sm" id="delete-btn" onclick="deleteCurrentTicket()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4h6v2"></path></svg>
-        Delete
-      </button>
-      <button class="btn btn-ghost btn-sm" id="sign-btn" onclick="showSignatureModal()" style="display:none">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
-        Sign
-      </button>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal()">Close</button>
-      <button class="btn btn-primary btn-sm" id="save-btn" onclick="saveUpdate()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-        Save Changes
-      </button>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-danger admin-only" id="delete-btn" onclick="deleteCurrentTicket()">Delete</button>
+      <button class="btn btn-ghost" id="sign-btn" onclick="showSignatureModal()"></button>
+      <button class="btn btn-primary admin-only" id="save-btn" onclick="saveUpdate()">Save changes</button>
     </div>
   </div>
 </div>
 
-<!-- PIN Modal -->
+<!-- PIN dialog -->
 <div class="pin-overlay" id="pin-overlay">
-  <div class="pin-box">
-    <div class="pin-icon">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-    </div>
+  <div class="pin-box" role="dialog" aria-modal="true" aria-labelledby="pin-title">
     <div class="pin-title" id="pin-title">Settings PIN</div>
     <div class="pin-sub" id="pin-sub">Enter your 4-digit PIN to continue</div>
-    <div class="pin-dots" id="pin-dots">
-      <div class="pin-dot" id="pin-d0"></div>
-      <div class="pin-dot" id="pin-d1"></div>
-      <div class="pin-dot" id="pin-d2"></div>
-      <div class="pin-dot" id="pin-d3"></div>
-    </div>
+    <div class="pin-dots"><div class="pin-dot" id="pin-d0"></div><div class="pin-dot" id="pin-d1"></div><div class="pin-dot" id="pin-d2"></div><div class="pin-dot" id="pin-d3"></div></div>
+    <div class="pin-error-msg" id="pin-error" role="alert"></div>
     <div class="pin-keypad">
-      <button class="pin-key" onclick="pinKey(&#39;1&#39;)">1</button>
-      <button class="pin-key" onclick="pinKey(&#39;2&#39;)">2</button>
-      <button class="pin-key" onclick="pinKey(&#39;3&#39;)">3</button>
-      <button class="pin-key" onclick="pinKey(&#39;4&#39;)">4</button>
-      <button class="pin-key" onclick="pinKey(&#39;5&#39;)">5</button>
-      <button class="pin-key" onclick="pinKey(&#39;6&#39;)">6</button>
-      <button class="pin-key" onclick="pinKey(&#39;7&#39;)">7</button>
-      <button class="pin-key" onclick="pinKey(&#39;8&#39;)">8</button>
-      <button class="pin-key" onclick="pinKey(&#39;9&#39;)">9</button>
-      <button class="pin-key del" onclick="pinCancel()">✕ Cancel</button>
-      <button class="pin-key" onclick="pinKey(&#39;0&#39;)">0</button>
-      <button class="pin-key del" onclick="pinBackspace()">⌫</button>
+      <button class="pin-key" onclick="pinKey('1')">1</button><button class="pin-key" onclick="pinKey('2')">2</button><button class="pin-key" onclick="pinKey('3')">3</button>
+      <button class="pin-key" onclick="pinKey('4')">4</button><button class="pin-key" onclick="pinKey('5')">5</button><button class="pin-key" onclick="pinKey('6')">6</button>
+      <button class="pin-key" onclick="pinKey('7')">7</button><button class="pin-key" onclick="pinKey('8')">8</button><button class="pin-key" onclick="pinKey('9')">9</button>
+      <button class="pin-key del" onclick="pinCancel()">Cancel</button><button class="pin-key" onclick="pinKey('0')">0</button><button class="pin-key del" onclick="pinBackspace()">Delete</button>
     </div>
-    <div class="pin-error-msg" id="pin-error"></div>
   </div>
 </div>
 
-<!-- Toast container -->
-<div class="toast-container" id="toast-container"><div class="toast error"><span style="font-size:16px">✕</span><span>Connection error — check GAS URL in Settings.</span></div></div>
-
-<!-- Signature modal mount -->
+<div class="toast-container" id="toast-container" role="status"></div>
 <div id="sig-modal-mount"></div>
 
 <script>
-// ── Sidebar Collapse ─────────────────────────────────────────
-(function initSidebar() {
-  var collapsed = false;
-  try { collapsed = localStorage.getItem('sidebar-collapsed') === 'true'; } catch(e) {}
-  // On mobile always start collapsed; on desktop restore preference
-  if (window.innerWidth <= 900) collapsed = true;
-  if (collapsed) {
-    document.querySelector('.sidebar').classList.add('collapsed');
-    document.querySelector('.main').classList.add('sidebar-collapsed');
-  } else {
-    document.getElementById('hamburger-btn').classList.add('open');
-  }
-})();
-
-function toggleSidebar() {
-  var sidebar   = document.querySelector('.sidebar');
-  var main      = document.querySelector('.main');
-  var btn       = document.getElementById('hamburger-btn');
-  var backdrop  = document.getElementById('sidebar-backdrop');
-  var isNowCollapsed = !sidebar.classList.contains('collapsed');
-
-  sidebar.classList.toggle('collapsed', isNowCollapsed);
-  main.classList.toggle('sidebar-collapsed', isNowCollapsed);
-  btn.classList.toggle('open', !isNowCollapsed);
-  if (backdrop) backdrop.classList.toggle('visible', !isNowCollapsed && window.innerWidth <= 900);
-
-  try { localStorage.setItem('sidebar-collapsed', isNowCollapsed); } catch(e) {}
-}
-
-// Close sidebar when a nav item is clicked on mobile
-document.addEventListener('DOMContentLoaded', function() {
-  document.querySelectorAll('.nav-item, .admin-toggle-btn').forEach(function(item) {
-    item.addEventListener('click', function() {
-      if (window.innerWidth <= 900) {
-        var sidebar  = document.querySelector('.sidebar');
-        var main     = document.querySelector('.main');
-        var btn      = document.getElementById('hamburger-btn');
-        var backdrop = document.getElementById('sidebar-backdrop');
-        sidebar.classList.add('collapsed');
-        main.classList.add('sidebar-collapsed');
-        btn.classList.remove('open');
-        if (backdrop) backdrop.classList.remove('visible');
-      }
-    });
-  });
-});
-
 // ── Config ───────────────────────────────────────────────────
-// GAS URL is loaded from localStorage (set via Settings page).
-// Fallback to hardcoded value if localStorage is empty.
-let GAS_URL = (function() {
-  try { return localStorage.getItem('gas_url') || 'https://script.google.com/macros/s/AKfycbwq4-OlVJmyrgtIrY6uBMy6Zk50UAGQs6WwpjulW89_AUxbRRwg76U4KIDdBA5i5anDuw/exec'; }
-  catch(e) { return 'https://script.google.com/macros/s/AKfycbwq4-OlVJmyrgtIrY6uBMy6Zk50UAGQs6WwpjulW89_AUxbRRwg76U4KIDdBA5i5anDuw/exec'; }
-})();
+// Backend URL is built in, so anyone with the site link can use it without setup.
+// If the Apps Script is redeployed under a new URL, update it here.
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwq4-OlVJmyrgtIrY6uBMy6Zk50UAGQs6WwpjulW89_AUxbRRwg76U4KIDdBA5i5anDuw/exec';
+// Remove any URL saved by the old Settings page.
+try { localStorage.removeItem('gas_url'); } catch(e) {}
+
+const CACHE_KEY = 'it-desk-tickets';
+const CACHE_TTL = 30000;   // refetch when data is older than this
+const PAGE_SIZE = 50;      // rows drawn at a time
+const STATUSES  = ['Open', 'In Progress', 'Resolved', 'Closed'];
+const PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];
 
 // ── State ─────────────────────────────────────────────────────
 let allTickets = [];
 let currentTicketId = null;
-let ticketsCachedAt = 0;
-const CACHE_TTL = 30000; // 30 seconds
 let isAdminMode = false;
+let loaded = false;        // true once there is data to show
+let loading = false;
+let loadFailed = false;
+let syncedAt = 0;
+let pendingWrites = 0;
+let writeSeq = 0;          // lets a refresh notice that data changed under it
+let statusFilter = '';
+let sortKey = '', sortDir = 1;
+let rowLimit = PAGE_SIZE;
+let panelDirty = false;
+let lastFocus = null;
+
+// ── Helpers ───────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+// Ticket text comes from the public form, so always escape it before inserting.
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+function statusBadge(s) {
+  const c = { 'Open':'open', 'In Progress':'progress', 'Resolved':'resolved' }[s] || 'closed';
+  return `<span class="status" style="--c:var(--${c})">${esc(s === 'In Progress' ? 'In progress' : s)}</span>`;
+}
+function priorityBadge(p) {
+  const c = { 'Critical':'critical', 'High':'high', 'Medium':'medium' }[p] || 'low';
+  return `<span class="prio" style="--c:var(--${c})">${esc(p)}</span>`;
+}
+function formatDate(d, withTime) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d))?/.exec(d || '');
+  if (!m) return d || '—';
+  const date = new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+  const opts = { year: 'numeric', month: 'short', day: 'numeric' };
+  if (withTime && m[4]) { opts.hour = 'numeric'; opts.minute = '2-digit'; }
+  return date.toLocaleString('en-US', opts);
+}
+function nowString() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = icon({ success: 'check', error: 'alert' }[type] || 'info') + '<span></span>';
+  el.lastChild.textContent = msg;
+  $('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), type === 'error' ? 7000 : 4000);
+}
+
+// ── Sidebar ───────────────────────────────────────────────────
+const isNarrow = () => window.innerWidth <= 900;
+function setSidebar(open) {
+  $('sidebar').classList.toggle('collapsed', !open);
+  $('shell').classList.toggle('sidebar-collapsed', !open);
+  $('sidebar-backdrop').classList.toggle('visible', open && isNarrow());
+}
+function toggleSidebar() {
+  const open = $('sidebar').classList.contains('collapsed');
+  setSidebar(open);
+  // Remember the choice on desktop only; on phones the menu always starts closed
+  if (!isNarrow()) { try { localStorage.setItem('sidebar-collapsed', !open); } catch(e) {} }
+}
+function restoreSidebar() {
+  let collapsed = isNarrow();
+  if (!collapsed) { try { collapsed = localStorage.getItem('sidebar-collapsed') === 'true'; } catch(e) {} }
+  setSidebar(!collapsed);
+}
+restoreSidebar();
+let wasNarrow = isNarrow();
+window.addEventListener('resize', () => { if (isNarrow() !== wasNarrow) { wasNarrow = isNarrow(); restoreSidebar(); } });
+$('sidebar').addEventListener('click', e => {
+  if (isNarrow() && e.target.closest('.nav-item, .admin-toggle-btn')) setSidebar(false);
+});
 
 // ── Navigation ────────────────────────────────────────────────
-function navigate(page, statusFilter) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-
-  document.getElementById('page-' + page).classList.add('active');
-
-  const navMap = { dashboard: 0, tickets: 1, 'new-ticket': 2, settings: 3 };
-  const items = document.querySelectorAll('.nav-item');
-  if (navMap[page] !== undefined) items[navMap[page]].classList.add('active');
-
-  if (page === 'dashboard') loadDashboard();
-  if (page === 'tickets') {
-    loadTickets(function() {
-      if (statusFilter) {
-        document.getElementById('filter-status').value = statusFilter;
-        filterTickets();
-      }
-    });
+// Passing a status (even '') resets the list filters; leaving it out keeps them.
+function navigate(page, status, priority) {
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+  if (page === 'tickets' && status !== undefined) {
+    statusFilter = status;
+    $('search-input').value = '';
+    $('filter-priority').value = priority || '';
+    $('filter-category').value = '';
+    filterTickets();
   }
-  if (page === 'settings') loadSettingsPage();
+  window.scrollTo(0, 0);
+  if (page === 'dashboard' || page === 'tickets') refreshIfStale();
 }
 
 // ── API Bridge ────────────────────────────────────────────────
-// Uses fetch() first (handles GAS redirect on mobile), JSONP as fallback.
-var _jsonpSeq = 0;
-
 function _buildGasUrl(fn, params, cbName) {
-  var url = GAS_URL
-    + (GAS_URL.indexOf('?') === -1 ? '?' : '&')
-    + 'fn=' + encodeURIComponent(fn);
+  let url = GAS_URL + '?fn=' + encodeURIComponent(fn);
   if (params !== undefined) url += '&params=' + encodeURIComponent(params);
-  if (cbName) url += '&callback=' + encodeURIComponent(cbName);
-  return url;
+  return url + '&callback=' + encodeURIComponent(cbName);
 }
 
+// Calls back with the parsed response, or null on failure.
+// Reads fall back to JSONP. Writes are sent once only: a slow request may still
+// have gone through, and retrying it would create duplicate tickets.
 function gRun(fn, params, cb) {
-  if (!GAS_URL || GAS_URL === 'YOUR_GAS_WEB_APP_URL_HERE') {
-    toast('GAS_URL is not set. Go to Settings to configure it.', 'error');
-    cb && cb(null);
-    return;
-  }
-
-  var settled = false;
-
-  function settle(res) {
-    if (settled) return;
-    settled = true;
-    cb && cb(res);
-  }
-
-  // ── Attempt 1: fetch (follows GAS redirect, works on mobile) ──
-  var fetchUrl = _buildGasUrl(fn, params, 'json');
-
-  // Abort controller for timeout
-  var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  var fetchTimer = setTimeout(function() {
-    if (controller) controller.abort();
-    if (!settled) {
-      console.warn('fetch timeout for ' + fn + ', trying JSONP');
-      _gRunJsonp(fn, params, settle);
-    }
-  }, 10000);
-
-  fetch(fetchUrl, {
-    method: 'GET',
-    redirect: 'follow',
-    signal: controller ? controller.signal : undefined
-  })
-  .then(function(r) { return r.text(); })
-  .then(function(text) {
-    clearTimeout(fetchTimer);
-    if (settled) return; // JSONP already answered
-    // Strip JSONP wrapper if present (e.g. json({...}) or cbName({...}))
-    var clean = text.trim().replace(/^[^\(]+\(/, '').replace(/\);?\s*$/, '');
-    try {
-      settle(JSON.parse(clean));
-    } catch(e) {
-      console.warn('fetch parse error, trying JSONP:', e);
-      _gRunJsonp(fn, params, settle);
-    }
-  })
-  .catch(function(err) {
-    clearTimeout(fetchTimer);
-    if (settled) return;
-    console.warn('fetch failed (' + err + '), trying JSONP');
-    _gRunJsonp(fn, params, settle);
-  });
+  const isRead = fn.startsWith('get');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), isRead ? 12000 : 60000);
+  fetch(_buildGasUrl(fn, params, 'json'), { redirect: 'follow', signal: controller.signal })
+    .then(r => r.text())
+    .then(text => JSON.parse(text.trim().replace(/^[^(]+\(/, '').replace(/\);?\s*$/, '')))
+    .finally(() => clearTimeout(timer))
+    .then(cb, err => {
+      console.warn(fn + ' failed:', err);
+      if (isRead) _gRunJsonp(fn, params, cb); else cb(null);
+    });
 }
 
+let _jsonpSeq = 0;
 function _gRunJsonp(fn, params, cb) {
-  var cbName = '_gasCb_' + (++_jsonpSeq);
-  var url = _buildGasUrl(fn, params, cbName);
-  var script = document.createElement('script');
-
-  var timer = setTimeout(function() {
-    delete window[cbName];
-    if (script.parentNode) script.parentNode.removeChild(script);
-    toast('Connection timed out. Check your GAS URL in Settings.', 'error');
-    cb(null);
-  }, 15000);
-
-  window[cbName] = function(res) {
+  const cbName = '_gasCb_' + (++_jsonpSeq);
+  const script = document.createElement('script');
+  const finish = res => {
     clearTimeout(timer);
-    delete window[cbName];
-    if (script.parentNode) script.parentNode.removeChild(script);
+    window[cbName] = () => {};  // ignore a late answer
+    script.remove();
     cb(res);
   };
-
-  script.onerror = function() {
-    clearTimeout(timer);
-    delete window[cbName];
-    if (script.parentNode) script.parentNode.removeChild(script);
-    toast('Connection error — check GAS URL in Settings.', 'error');
-    cb(null);
-  };
-
-  script.src = url;
+  const timer = setTimeout(() => finish(null), 15000);
+  window[cbName] = finish;
+  script.onerror = () => finish(null);
+  script.src = _buildGasUrl(fn, params, cbName);
   document.head.appendChild(script);
 }
 
-// ── Dashboard ─────────────────────────────────────────────────
-function computeAndRenderDashboard(tickets) {
-  const stats = { total: tickets.length, open: 0, inProgress: 0, resolved: 0, critical: 0 };
-  const cats = {};
-  tickets.forEach(t => {
-    const s = t['Status'], p = t['Priority'], c = t['Category'];
-    if (s === 'Open')        stats.open++;
-    if (s === 'In Progress') stats.inProgress++;
-    if (s === 'Resolved')    stats.resolved++;
-    if (p === 'Critical')    stats.critical++;
-    if (c) cats[c] = (cats[c] || 0) + 1;
-  });
-  document.getElementById('stat-total').textContent    = stats.total;
-  document.getElementById('stat-open').textContent     = stats.open;
-  document.getElementById('stat-progress').textContent = stats.inProgress;
-  document.getElementById('stat-resolved').textContent = stats.resolved;
-  document.getElementById('stat-critical').textContent = stats.critical;
-
-  const catBody = document.getElementById('category-body');
-  const entries = Object.entries(cats).sort((a,b) => b[1]-a[1]);
-  catBody.innerHTML = entries.length ? entries.map(([k,v]) =>
-    '<tr><td data-label="Category">' + k + '</td><td data-label="Count"><strong>' + v + '</strong></td></tr>').join('')
-    : '<tr><td colspan="2" style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No data yet</td></tr>';
-
-  const recent = tickets.slice(0, 8);
-  const tbody = document.getElementById('recent-tickets-body');
-  tbody.innerHTML = recent.length ? recent.map(t =>
-    '<tr data-ticket-id="' + t['Ticket ID'] + '">' +
-    '<td class="ticket-id-mono" data-label="ID">' + t['Ticket ID'] + '</td>' +
-    '<td class="td-truncate" data-label="Subject">' + t['Subject'] + '</td>' +
-    '<td data-label="Priority">' + priorityBadge(t['Priority']) + '</td>' +
-    '<td data-label="Status">' + statusBadge(t['Status']) + '</td>' +
-    '</tr>').join('')
-    : '<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No tickets yet</td></tr>';
+// ── Data ──────────────────────────────────────────────────────
+// The last ticket list is kept in this browser so return visits show it at once,
+// then it is refreshed in the background.
+function saveCache() {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: syncedAt, tickets: allTickets })); }
+  catch(e) { try { localStorage.removeItem(CACHE_KEY); } catch(e2) {} }
+}
+function readCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY));
+    if (c && Array.isArray(c.tickets)) { allTickets = c.tickets; syncedAt = c.at; loaded = true; }
+  } catch(e) {}
 }
 
-function loadDashboard() {
-  // If cache is fresh, compute stats locally — zero network calls needed
-  if (allTickets.length && Date.now() - ticketsCachedAt < CACHE_TTL) {
-    computeAndRenderDashboard(allTickets);
-    return;
-  }
-  gRun('getAllTickets', undefined, function(res) {
+function refreshTickets() {
+  if (loading || pendingWrites) return;
+  loading = true; loadFailed = false;
+  const seq = writeSeq;
+  if (loaded) renderSync(); else renderAll();
+  gRun('getAllTickets', undefined, res => {
+    loading = false;
+    // A change was made meanwhile, so this answer may be out of date
+    if (pendingWrites) return;
+    if (seq !== writeSeq) { refreshTickets(); return; }
     if (res && res.success) {
       allTickets = res.tickets || [];
-      ticketsCachedAt = Date.now();
+      loaded = true;
+      syncedAt = Date.now();
+      saveCache();
     } else {
-      // On failure, still clear the spinners with whatever we have (possibly empty)
-      allTickets = allTickets.length ? allTickets : [];
+      loadFailed = true;
     }
-    computeAndRenderDashboard(allTickets);
+    renderAll();
+  });
+}
+function refreshIfStale() { if (Date.now() - syncedAt > CACHE_TTL) refreshTickets(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshIfStale(); });
+
+function writeTicket(fn, params, cb) {
+  pendingWrites++; writeSeq++;
+  gRun(fn, params, res => {
+    pendingWrites--; writeSeq++;
+    cb(res);
+    refreshTickets();
   });
 }
 
-// ── Tickets Page ──────────────────────────────────────────────
-function loadTickets(callback, forceRefresh) {
-  // Use cached data instantly if still fresh
-  if (!forceRefresh && allTickets.length && Date.now() - ticketsCachedAt < CACHE_TTL) {
-    renderTickets(allTickets);
-    if (callback) callback();
+// ── Rendering ─────────────────────────────────────────────────
+function renderAll() {
+  renderSync();
+  renderDashboard();
+  filterTickets(true);
+}
+
+function renderSync() {
+  const time = syncedAt ? new Date(syncedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  let html;
+  if (loadFailed) html = (loaded ? `Couldn't update. Showing tickets from ${time}. ` : `Couldn't load tickets. `) + '<button class="link" onclick="refreshTickets()">Try again</button>';
+  else if (loading || !syncedAt) html = loaded ? 'Updating…' : 'Loading tickets…';
+  else html = `Updated ${time}. <button class="link" onclick="refreshTickets()">Refresh</button>`;
+  document.querySelectorAll('.sync-note').forEach(el => { el.innerHTML = html; });
+}
+
+// Placeholder rows while loading, or an error, when there is nothing to show yet
+function emptyState(cols) {
+  if (loadFailed) return `<tr><td colspan="${cols}"><div class="message"><b>Couldn't load tickets</b><span class="muted">Check your internet connection and try again.</span><br><button class="btn btn-ghost" onclick="refreshTickets()">Try again</button></div></td></tr>`;
+  return [82, 64, 74, 58, 78, 66].map(w => `<tr><td colspan="${cols}"><span class="skel" style="width:${w}%"></span></td></tr>`).join('');
+}
+
+function bars(key) {
+  const counts = {};
+  allTickets.forEach(t => { if (t[key]) counts[t[key]] = (counts[t[key]] || 0) + 1; });
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return '<span class="muted">No tickets yet</span>';
+  return entries.map(([k, v]) => `<div><div class="bar-top"><span>${esc(k)}</span><b>${v}</b></div><div class="bar"><i style="width:${v / entries[0][1] * 100}%"></i></div></div>`).join('');
+}
+
+function renderDashboard() {
+  const body = $('recent-tickets-body');
+  if (!loaded) {
+    body.innerHTML = emptyState(5);
+    $('category-body').innerHTML = $('department-body').innerHTML = loadFailed ? '<span class="muted">Not available</span>' : '<span class="skel"></span><span class="skel" style="width:70%"></span><span class="skel" style="width:45%"></span>';
     return;
   }
-  const tbody = document.getElementById('tickets-body');
-  tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;"><div class="spinner"></div></td></tr>';
-  gRun('getAllTickets', undefined, function(res) {
-    allTickets = (res && res.success) ? (res.tickets || []) : [];
-    ticketsCachedAt = Date.now();
-    renderTickets(allTickets);
-    if (callback) callback();
-  });
+  const count = (key, val) => allTickets.filter(t => t[key] === val).length;
+  const isActive = t => t['Status'] === 'Open' || t['Status'] === 'In Progress';
+  const unresolved = allTickets.filter(isActive).length;
+
+  $('stat-total').textContent    = allTickets.length;
+  $('stat-open').textContent     = count('Status', 'Open');
+  $('stat-progress').textContent = count('Status', 'In Progress');
+  $('stat-resolved').textContent = count('Status', 'Resolved');
+  $('stat-critical').textContent = count('Priority', 'Critical');
+  $('stat-critical').classList.toggle('alert', allTickets.some(t => t['Priority'] === 'Critical' && isActive(t)));
+  $('nav-count').textContent     = unresolved || '';
+  $('dash-title').textContent    = unresolved ? `${unresolved} ${unresolved === 1 ? 'ticket needs' : 'tickets need'} attention`
+    : allTickets.length ? 'All tickets are resolved' : 'No tickets yet';
+
+  $('category-body').innerHTML   = bars('Category');
+  $('department-body').innerHTML = bars('Department');
+  body.innerHTML = allTickets.slice(0, 8).map(t => `<tr data-ticket-id="${esc(t['Ticket ID'])}" tabindex="0">
+      <td class="c-id">${esc(t['Ticket ID'])}</td>
+      <td class="c-subject">${esc(t['Subject'])}</td>
+      <td>${priorityBadge(t['Priority'])}</td>
+      <td>${statusBadge(t['Status'])}</td>
+      <td class="c-date">${esc(formatDate(t['Date Submitted']))}</td>
+    </tr>`).join('') || '<tr><td colspan="5"><div class="message"><b>No tickets yet</b><span class="muted">New requests will appear here.</span></div></td></tr>';
 }
 
-function renderTickets(tickets) {
-  const tbody = document.getElementById('tickets-body');
-  if (!tickets.length) {
-    tbody.innerHTML = `<tr><td colspan="9">
-      <div class="empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 0 0-2 2v3a2 2 0 0 1 0 4v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3a2 2 0 0 1 0-4V7a2 2 0 0 0-2-2H5z"/></svg>
-        <div class="empty-title">No tickets found</div>
-        <div>Try adjusting your filters or submit a new ticket.</div>
-      </div>
-    </td></tr>`;
-    return;
+const SEARCH_FIELDS = ['Ticket ID', 'Subject', 'Requester Name', 'Department', 'Email', 'Category', 'Description', 'Assigned To', 'Resolution Notes', 'Acknowledged By'];
+function filterTickets(keepLimit) {
+  if (keepLimit !== true) rowLimit = PAGE_SIZE;
+  if (!loaded) { $('tickets-body').innerHTML = emptyState(8); $('status-tabs').innerHTML = $('list-foot').innerHTML = ''; return; }
+  const q = $('search-input').value.trim().toLowerCase();
+  const prio = $('filter-priority').value, cat = $('filter-category').value;
+
+  // Tab counts follow the search and dropdowns, so they always match the list
+  const matches = allTickets.filter(t =>
+    (!prio || t['Priority'] === prio) && (!cat || t['Category'] === cat) &&
+    (!q || SEARCH_FIELDS.some(f => String(t[f] || '').toLowerCase().includes(q))));
+  $('status-tabs').innerHTML = ['', ...STATUSES].map(s =>
+    `<button class="tab" data-status="${s}" aria-pressed="${s === statusFilter}">${s === 'In Progress' ? 'In progress' : s || 'All'}<span>${s ? matches.filter(t => t['Status'] === s).length : matches.length}</span></button>`).join('');
+
+  const list = statusFilter ? matches.filter(t => t['Status'] === statusFilter) : matches.slice();
+  if (sortKey) {
+    const rank = { 'Priority': PRIORITIES, 'Status': STATUSES }[sortKey];
+    list.sort((a, b) => sortDir * (rank ? rank.indexOf(a[sortKey]) - rank.indexOf(b[sortKey])
+      : String(a[sortKey] || '').localeCompare(String(b[sortKey] || ''), 'en', { sensitivity: 'base', numeric: true })));
   }
-  tbody.innerHTML = tickets.map(t =>
-    `<tr data-ticket-id="${t['Ticket ID']}">
-      <td class="ticket-id-mono" data-label="Ticket ID">${t['Ticket ID']}</td>
-      <td style="font-family:var(--mono);font-size:12px;color:var(--muted)" data-label="Date">${formatDate(t['Date Submitted'])}</td>
-      <td data-label="Requester">${t['Requester Name']}</td>
-      <td style="color:var(--muted)" data-label="Department">${t['Department']}</td>
-      <td data-label="Category">${t['Category']}</td>
-      <td class="td-truncate" data-label="Subject">${t['Subject']}</td>
-      <td data-label="Priority">${priorityBadge(t['Priority'])}</td>
-      <td data-label="Status">${statusBadge(t['Status'])}</td>
-      <td style="font-size:13px" data-label="Acknowledged By">${
-        t['Acknowledged By']
-          ? `<span style="display:inline-flex;align-items:center;gap:5px;color:var(--success);font-weight:600">
-               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg>
-               ${t['Acknowledged By']}
-             </span>`
-          : `<span style="color:var(--muted);font-size:12px">—</span>`
-      }</td>
-    </tr>`).join('');
+  renderTickets(list);
 }
 
-function filterTickets() {
-  const q      = document.getElementById('search-input').value.toLowerCase();
-  const status = document.getElementById('filter-status').value;
-  const prio   = document.getElementById('filter-priority').value;
-  const cat    = document.getElementById('filter-category').value;
-
-  const filtered = allTickets.filter(t => {
-    const matchQ    = !q || Object.values(t).some(v => String(v).toLowerCase().includes(q));
-    const matchS    = !status || t['Status'] === status;
-    const matchP    = !prio   || t['Priority'] === prio;
-    const matchC    = !cat    || t['Category'] === cat;
-    return matchQ && matchS && matchP && matchC;
-  });
-  renderTickets(filtered);
+function renderTickets(list) {
+  $('tickets-body').innerHTML = list.slice(0, rowLimit).map(t => `<tr data-ticket-id="${esc(t['Ticket ID'])}" tabindex="0">
+      <td class="c-id">${esc(t['Ticket ID'])}</td>
+      <td class="c-subject">${esc(t['Subject'])}</td>
+      <td class="c-who">${esc(t['Requester Name'])}<small>${esc(t['Department'])}</small></td>
+      <td class="c-category">${esc(t['Category'])}</td>
+      <td>${priorityBadge(t['Priority'])}</td>
+      <td>${statusBadge(t['Status'])}</td>
+      <td class="c-date">${esc(formatDate(t['Date Submitted']))}</td>
+      <td class="c-ack${t['Acknowledged By'] ? '' : ' none'}">${t['Acknowledged By'] ? `<span class="signed">${icon('check')}${esc(t['Acknowledged By'])}</span>` : '<span class="muted">—</span>'}</td>
+    </tr>`).join('') || `<tr><td colspan="8"><div class="message"><b>No matching tickets</b><span class="muted">Try a different search or filter.</span><br><button class="btn btn-ghost" onclick="navigate('tickets', '')">Clear filters</button></div></td></tr>`;
+  $('list-foot').innerHTML = !list.length ? '' : list.length > rowLimit
+    ? `<span>Showing ${rowLimit} of ${list.length}</span><button class="btn btn-ghost" onclick="rowLimit += PAGE_SIZE; filterTickets(true)">Show more</button>`
+    : `<span>${list.length} ${list.length === 1 ? 'ticket' : 'tickets'}</span>`;
 }
+
+$('status-tabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  statusFilter = tab.dataset.status;
+  filterTickets();
+  document.querySelector('.tab[aria-pressed="true"]').focus();
+});
+$('sort-row').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const key = btn.dataset.sort;
+  // Dates and priority start with the newest / most urgent
+  if (key === sortKey) sortDir = -sortDir;
+  else { sortKey = key; sortDir = key === 'Date Submitted' || key === 'Priority' ? -1 : 1; }
+  document.querySelectorAll('#sort-row th').forEach(th => th.removeAttribute('aria-sort'));
+  btn.parentNode.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending');
+  filterTickets();
+});
+['tickets-body', 'recent-tickets-body'].forEach(id => {
+  const open = e => { const row = e.target.closest('tr[data-ticket-id]'); if (row) openTicket(row.dataset.ticketId); };
+  $(id).addEventListener('click', open);
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter') open(e); });
+});
 
 // ── New Ticket ────────────────────────────────────────────────
+function checkField(el) {
+  const msg = el.required && !el.value.trim() ? (el.tagName === 'SELECT' ? 'Choose an option.' : 'This field is required.')
+    : el.type === 'email' && !el.validity.valid ? 'Enter a valid email address.' : '';
+  let note = el.parentNode.querySelector('.field-error');
+  if (msg && !note) { note = document.createElement('div'); note.className = 'field-error'; note.id = el.id + '-error'; el.parentNode.appendChild(note); }
+  if (note) { if (msg) note.textContent = msg; else note.remove(); }
+  el.classList.toggle('invalid', !!msg);
+  if (msg) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', el.id + '-error'); }
+  else { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
+  return !msg;
+}
+const formFields = () => [...document.querySelectorAll('#ticket-form .form-input')];
+$('ticket-form').addEventListener('input', e => { if (e.target.classList.contains('invalid')) checkField(e.target); });
+
 function submitNewTicket() {
-  const name     = document.getElementById('f-name').value.trim();
-  const dept     = document.getElementById('f-dept').value;
-  const email    = document.getElementById('f-email').value.trim();
-  const category = document.getElementById('f-category').value;
-  const priority = document.getElementById('f-priority').value;
-  const subject  = document.getElementById('f-subject').value.trim();
-  const desc     = document.getElementById('f-desc').value.trim();
+  const btn = $('submit-btn');
+  if (btn.disabled) return;
+  const bad = formFields().filter(el => !checkField(el));
+  if (bad.length) { bad[0].focus(); return; }
 
-  if (!name || !dept || !category || !priority || !subject || !desc) {
-    toast('Please fill in all required fields.', 'error'); return;
-  }
-
-  const btn = document.getElementById('submit-btn');
+  const val = id => $(id).value.trim();
+  const data = { requesterName: val('f-name'), department: val('f-dept'), email: val('f-email'), category: val('f-category'), priority: val('f-priority'), subject: val('f-subject'), description: val('f-desc') };
   btn.disabled = true;
-  btn.innerHTML = '<div class="spinner" style="width:16px;height:16px;margin:0;border-width:2px;"></div> Submitting…';
+  btn.textContent = 'Submitting…';
 
-  gRun('submitTicket', JSON.stringify({ requesterName: name, department: dept, email, category, priority, subject, description: desc }),
-    function(res) {
-      btn.disabled = false;
-      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Submit Ticket';
-      if (res && res.success) {
-        ticketsCachedAt = 0; // new ticket added, force refresh on next load
-        toast(`Ticket ${res.ticketId} submitted successfully!`, 'success');
-        // Optimistically add to local list so it shows immediately
-        const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
-        allTickets.unshift({
-          'Ticket ID':       res.ticketId,
-          'Date Submitted':  now,
-          'Requester Name':  name,
-          'Department':      dept,
-          'Email':           email,
-          'Category':        category,
-          'Priority':        priority,
-          'Subject':         subject,
-          'Description':     desc,
-          'Status':          'Open',
-          'Assigned To':     '',
-          'Resolution Notes':'',
-          'Date Resolved':   '',
-          'Last Updated':    now,
-          'Signature':       '',
-          'Acknowledged By': ''
-        });
-        clearForm();
-        navigate('tickets');
-      } else {
-        toast('Failed to submit ticket. Please try again.', 'error');
-      }
+  writeTicket('submitTicket', JSON.stringify(data), res => {
+    btn.disabled = false;
+    btn.textContent = 'Submit ticket';
+    if (res && res.success) {
+      const now = nowString();
+      allTickets.unshift({
+        'Ticket ID': res.ticketId, 'Date Submitted': now, 'Requester Name': data.requesterName, 'Department': data.department,
+        'Email': data.email, 'Category': data.category, 'Priority': data.priority, 'Subject': data.subject, 'Description': data.description,
+        'Status': 'Open', 'Assigned To': '', 'Resolution Notes': '', 'Date Resolved': '', 'Last Updated': now, 'Signature': '', 'Acknowledged By': ''
+      });
+      clearForm();
+      renderAll();
+      toast(`Ticket ${res.ticketId} submitted.`, 'success');
+      if ($('page-new-ticket').classList.contains('active')) navigate('tickets', '');
+    } else if (res) {
+      toast('The ticket was not submitted. Please try again.', 'error');
+    } else {
+      toast("We couldn't confirm your ticket. Check the ticket list before submitting again.", 'error');
     }
-  );
+  });
 }
 
 function clearForm() {
-  ['f-name','f-email','f-subject','f-desc'].forEach(id => { document.getElementById(id).value = ''; });
-  ['f-dept','f-category','f-priority'].forEach(id => { document.getElementById(id).selectedIndex = 0; });
+  $('ticket-form').reset();
+  formFields().forEach(el => {
+    el.classList.remove('invalid'); el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby');
+    const note = el.parentNode.querySelector('.field-error'); if (note) note.remove();
+  });
 }
 
-// ── View Ticket Modal ─────────────────────────────────────────
+// ── Ticket panel ──────────────────────────────────────────────
+const findTicket = id => allTickets.find(x => x['Ticket ID'] === id);
+
 function openTicket(ticketId) {
-  currentTicketId = ticketId;
-  const t = allTickets.find(x => x['Ticket ID'] === ticketId);
+  const t = findTicket(ticketId);
   if (!t) return;
+  lastFocus = currentTicketId = ticketId;
+  panelDirty = false;
+  $('modal-subject').textContent  = t['Subject'];
+  $('modal-ticketid').textContent = t['Ticket ID'];
 
-  document.getElementById('modal-subject').textContent  = t['Subject'];
-  document.getElementById('modal-ticketid').textContent = t['Ticket ID'];
-
-  document.getElementById('modal-body').innerHTML = `
-    <div class="detail-grid">
-      <div class="detail-item"><div class="detail-key">Requester</div><div class="detail-val">${t['Requester Name']}</div></div>
-      <div class="detail-item"><div class="detail-key">Department</div><div class="detail-val">${t['Department']}</div></div>
-      <div class="detail-item"><div class="detail-key">Email</div><div class="detail-val" style="font-size:13px">${t['Email'] || '—'}</div></div>
-      <div class="detail-item"><div class="detail-key">Date Submitted</div><div class="detail-val" style="font-size:13px;font-family:var(--mono)">${t['Date Submitted']}</div></div>
-      <div class="detail-item"><div class="detail-key">Category</div><div class="detail-val">${t['Category']}</div></div>
-      <div class="detail-item"><div class="detail-key">Priority</div><div class="detail-val">${priorityBadge(t['Priority'])}</div></div>
-      <div class="detail-item full"><div class="detail-key">Description</div><div class="detail-val" style="font-weight:400;line-height:1.6">${t['Description']}</div></div>
-      ${t['Acknowledged By'] ? `<div class="detail-item full"><div class="detail-key">Acknowledged By</div><div class="detail-val" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
-        <span style="color:var(--success);font-weight:700;font-size:15px">✔ ${t['Acknowledged By']}</span>
-        ${t['Signature'] ? `<img src="${t['Signature']}" alt="Signature" style="max-height:56px;border-radius:6px;background:#fff;padding:4px;border:1px solid var(--border);display:block;">` : ''}
-      </div></div>` : ''}
-    </div>
-
-    <div class="section-divider">Update Ticket</div>
-    <div class="form-grid">
-      <div class="form-group">
-        <label class="form-label">Status</label>
-        <select class="form-select" id="upd-status">
-          <option ${t['Status']==='Open'?'selected':''}>Open</option>
-          <option ${t['Status']==='In Progress'?'selected':''}>In Progress</option>
-          <option ${t['Status']==='Resolved'?'selected':''}>Resolved</option>
-          <option ${t['Status']==='Closed'?'selected':''}>Closed</option>
-        </select>
+  const row = (label, value) => value ? `<dt>${label}</dt><dd>${esc(value)}</dd>` : '';
+  const options = (list, sel) => list.map(o => `<option${o === sel ? ' selected' : ''}>${o}</option>`).join('');
+  $('modal-body').innerHTML = `
+    <div class="chips">${statusBadge(t['Status'])}${priorityBadge(t['Priority'])}</div>
+    <dl class="details">
+      ${row('Requester', t['Requester Name'])}
+      ${row('Department', t['Department'])}
+      ${row('Email', t['Email'])}
+      ${row('Category', t['Category'])}
+      ${row('Submitted', formatDate(t['Date Submitted'], true))}
+      ${row('Assigned to', t['Assigned To'] || 'Not assigned yet')}
+      ${row('Resolved', t['Date Resolved'] && formatDate(t['Date Resolved'], true))}
+    </dl>
+    <div class="block"><h3>Description</h3><p>${esc(t['Description'])}</p></div>
+    ${t['Resolution Notes'] ? `<div class="block"><h3>Resolution</h3><p>${esc(t['Resolution Notes'])}</p></div>` : ''}
+    ${t['Acknowledged By'] ? `<div class="block"><h3>Acknowledged by</h3><span class="signed">${icon('check')}${esc(t['Acknowledged By'])}</span>${t['Signature'] ? `<img class="signature-img" src="${esc(t['Signature'])}" alt="Signature">` : ''}</div>` : ''}
+    <div class="admin-block admin-only">
+      <h3>Update ticket</h3>
+      <div class="form-grid">
+        <div><label class="form-label" for="upd-status">Status</label><select class="form-input" id="upd-status">${options(STATUSES, t['Status'])}</select></div>
+        <div><label class="form-label" for="upd-priority">Priority</label><select class="form-input" id="upd-priority">${options(PRIORITIES, t['Priority'])}</select></div>
+        <div class="full"><label class="form-label" for="upd-subject">Subject</label><input class="form-input" type="text" id="upd-subject" value="${esc(t['Subject'])}"></div>
+        <div class="full"><label class="form-label" for="upd-assigned">Assigned to</label><input class="form-input" type="text" id="upd-assigned" value="${esc(t['Assigned To'])}" placeholder="IT staff name"></div>
+        <div class="full"><label class="form-label" for="upd-notes">Resolution notes</label><textarea class="form-input" id="upd-notes" placeholder="Steps taken and solution applied">${esc(t['Resolution Notes'])}</textarea></div>
       </div>
-      <div class="form-group">
-        <label class="form-label">Priority</label>
-        <select class="form-select" id="upd-priority">
-          <option ${t['Priority']==='Low'?'selected':''}>Low</option>
-          <option ${t['Priority']==='Medium'?'selected':''}>Medium</option>
-          <option ${t['Priority']==='High'?'selected':''}>High</option>
-          <option ${t['Priority']==='Critical'?'selected':''}>Critical</option>
-        </select>
-      </div>
-      <div class="form-group full">
-        <label class="form-label">Subject</label>
-        <input class="form-input" type="text" id="upd-subject" value="${t['Subject'] || ''}" placeholder="Brief description of the issue" />
-      </div>
-      <div class="form-group full">
-        <label class="form-label">Assigned To</label>
-        <input class="form-input" type="text" id="upd-assigned" value="${t['Assigned To'] || ''}" placeholder="IT staff name" />
-      </div>
-      <div class="form-group full">
-        <label class="form-label">Resolution Notes</label>
-        <textarea class="form-textarea" id="upd-notes" placeholder="Steps taken, solution applied…">${t['Resolution Notes'] || ''}</textarea>
-      </div>
-    </div>
-  `;
-
-  document.getElementById('ticket-modal').classList.add('open');
+    </div>`;
+  $('modal-body').scrollTop = 0;
+  $('sign-btn').innerHTML = icon('pen') + (t['Acknowledged By'] ? 'Sign again' : 'Acknowledge');
   applyModalMode();
-
-  // Show Sign/Acknowledge button
-  const signBtn = document.getElementById('sign-btn');
-  if (signBtn) {
-    const isSigned = !!(t['Acknowledged By']);
-    signBtn.style.display = '';
-    signBtn.classList.toggle('btn-sign-approved', isSigned);
-    signBtn.title = isSigned ? 'View / Re-acknowledge' : 'Acknowledge & Sign';
-    signBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg> '
-      + (isSigned ? '✔ ' + t['Acknowledged By'] : 'Acknowledge');
-  }
+  $('ticket-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.querySelector('#ticket-modal .modal').focus();
 }
+$('modal-body').addEventListener('input', () => { panelDirty = true; });
 
 function closeModal() {
-  document.getElementById('ticket-modal').classList.remove('open');
+  $('ticket-modal').classList.remove('open');
+  document.body.style.overflow = '';
   currentTicketId = null;
+  panelDirty = false;
+  const row = [...document.querySelectorAll('.page.active tr[data-ticket-id]')].find(r => r.dataset.ticketId === lastFocus);
+  if (row) row.focus({ preventScroll: true });
 }
+function requestCloseModal() {
+  if (panelDirty && !confirm('Close without saving your changes?')) return;
+  closeModal();
+}
+$('ticket-modal').addEventListener('mousedown', e => { if (e.target.id === 'ticket-modal') requestCloseModal(); });
+document.addEventListener('keydown', e => {
+  // The signature and PIN dialogs sit on top and handle their own Escape
+  if (e.key === 'Escape' && currentTicketId && !$('sigOverlay') && !$('pin-overlay').classList.contains('open')) requestCloseModal();
+});
 
 function saveUpdate() {
-  if (!currentTicketId) return;
-  const newSubject = document.getElementById('upd-subject').value.trim();
-  if (!newSubject) { toast('Subject cannot be empty.', 'error'); return; }
+  const t = findTicket(currentTicketId);
+  if (!t) { toast('This ticket no longer exists.', 'error'); closeModal(); return; }
   const updates = {
-    'Subject':          newSubject,
-    'Status':           document.getElementById('upd-status').value,
-    'Priority':         document.getElementById('upd-priority').value,
-    'Assigned To':      document.getElementById('upd-assigned').value,
-    'Resolution Notes': document.getElementById('upd-notes').value,
+    'Subject':          $('upd-subject').value.trim(),
+    'Status':           $('upd-status').value,
+    'Priority':         $('upd-priority').value,
+    'Assigned To':      $('upd-assigned').value.trim(),
+    'Resolution Notes': $('upd-notes').value,
   };
+  if (!updates['Subject']) { toast('Subject cannot be empty.', 'error'); $('upd-subject').focus(); return; }
 
-  // Optimistic update — apply locally and close immediately, no waiting
+  // Show the change at once; the server is updated in the background
   const ticketId = currentTicketId;
-  const idx = allTickets.findIndex(x => x['Ticket ID'] === ticketId);
-  if (idx !== -1) {
-    const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
-    Object.assign(allTickets[idx], updates);
-    allTickets[idx]['Last Updated'] = now;
-    if (updates['Status'] === 'Resolved' || updates['Status'] === 'Closed') {
-      allTickets[idx]['Date Resolved'] = now;
-    }
-  }
-  renderTickets(allTickets);
-  closeModal();
-  toast('Ticket updated!', 'success');
-
-  // Fire-and-forget to server; bust cache on failure so next load re-syncs
-  gRun('updateTicket', JSON.stringify({ ticketId, updates }), function(res) {
-    if (!res || !res.success) {
-      ticketsCachedAt = 0;
-      toast('Sync failed — changes may not be saved.', 'error');
-    }
+  Object.assign(t, updates, { 'Last Updated': nowString() });
+  if (updates['Status'] === 'Resolved' || updates['Status'] === 'Closed') t['Date Resolved'] = nowString();
+  writeTicket('updateTicket', JSON.stringify({ ticketId, updates }), res => {
+    if (res && res.success) toast(`Ticket ${ticketId} saved.`, 'success');
+    else toast(`Couldn't confirm the changes to ${ticketId}. Please check the ticket.`, 'error');
   });
+  renderAll();
+  closeModal();
 }
 
 function deleteCurrentTicket() {
-  if (!currentTicketId) return;
-  if (!confirm('Delete ticket ' + currentTicketId + '? This cannot be undone.')) return;
   const ticketId = currentTicketId;
-
-  // Optimistic: remove from local list and close immediately
-  const idx = allTickets.findIndex(x => x['Ticket ID'] === ticketId);
-  if (idx !== -1) allTickets.splice(idx, 1);
-  renderTickets(allTickets);
+  if (!ticketId || !confirm('Delete ticket ' + ticketId + '? This cannot be undone.')) return;
+  allTickets = allTickets.filter(x => x['Ticket ID'] !== ticketId);
+  writeTicket('deleteTicket', ticketId, res => {
+    if (res && res.success) toast(`Ticket ${ticketId} deleted.`, 'success');
+    else toast(`Couldn't confirm that ${ticketId} was deleted. Please check the list.`, 'error');
+  });
+  renderAll();
   closeModal();
-  toast('Ticket deleted.', 'info');
-
-  // Fire-and-forget; bust cache on failure
-  gRun('deleteTicket', ticketId, function(res) {
-    if (!res || !res.success) {
-      ticketsCachedAt = 0;
-      toast('Delete sync failed — please refresh.', 'error');
-    }
-  });
 }
-
-// ── Helpers ───────────────────────────────────────────────────
-function statusBadge(s) {
-  const map = { 'Open':'badge-open','In Progress':'badge-progress','Resolved':'badge-resolved','Closed':'badge-closed' };
-  return `<span class="badge ${map[s]||'badge-closed'}">${s}</span>`;
-}
-function priorityBadge(p) {
-  const map = { 'Critical':'badge-critical','High':'badge-high','Medium':'badge-medium','Low':'badge-low' };
-  return `<span class="badge ${map[p]||'badge-low'}">${p}</span>`;
-}
-function formatDate(d) {
-  if (!d) return '—';
-  const s = String(d);
-  return s.length > 10 ? s.substring(0, 10) : s;
-}
-
-function toast(msg, type='info') {
-  const c = document.getElementById('toast-container');
-  const icons = { success:'✓', error:'✕', info:'ℹ' };
-  const el = document.createElement('div');
-  el.className = `toast ${type}`;
-  el.innerHTML = `<span style="font-size:16px">${icons[type]||'ℹ'}</span><span>${msg}</span>`;
-  c.appendChild(el);
-  setTimeout(() => el.remove(), 4000);
-}
-
-// ── Event delegation for ticket rows (fixes GAS onclick sanitization) ──
-function attachTicketRowListeners(tbodyId) {
-  const tbody = document.getElementById(tbodyId);
-  if (!tbody) return;
-  tbody.addEventListener('click', function(e) {
-    const row = e.target.closest('tr[data-ticket-id]');
-    if (row) openTicket(row.getAttribute('data-ticket-id'));
-  });
-}
-attachTicketRowListeners('tickets-body');
-attachTicketRowListeners('recent-tickets-body');
 
 // ── PIN Logic ─────────────────────────────────────────────────
 const DEFAULT_PIN = '1234';
@@ -1579,42 +1029,17 @@ let pinPurpose = 'settings'; // 'settings' | 'admin'
 // ── Admin Mode ────────────────────────────────────────────────
 function setAdminMode(active) {
   isAdminMode = active;
-  const btn   = document.getElementById('admin-toggle-btn');
-  const label = document.getElementById('admin-toggle-label');
-  const pill  = document.getElementById('admin-pill');
-  if (active) {
-    btn.classList.add('active');
-    label.textContent = 'Admin Mode';
-    pill.textContent  = 'ON';
-  } else {
-    btn.classList.remove('active');
-    label.textContent = 'Admin Mode';
-    pill.textContent  = 'OFF';
-  }
-  // Update modal if currently open
-  const modal = document.getElementById('ticket-modal');
-  if (modal.classList.contains('open')) {
-    applyModalMode();
-  }
+  $('admin-toggle-btn').setAttribute('aria-checked', active);
+  applyModalMode();
 }
-
 function applyModalMode() {
-  const modal = document.querySelector('#ticket-modal .modal');
-  if (!modal) return;
-  if (isAdminMode) {
-    modal.classList.remove('modal-readonly');
-  } else {
-    modal.classList.add('modal-readonly');
-  }
+  document.querySelector('#ticket-modal .modal').classList.toggle('modal-readonly', !isAdminMode);
 }
-
 function handleAdminToggle() {
   if (isAdminMode) {
-    // Already admin — clicking again logs out
     setAdminMode(false);
-    toast('Admin mode disabled.', 'info');
+    toast('Admin mode off.');
   } else {
-    // Need PIN to enable
     pinPurpose = 'admin';
     openPinModal();
   }
@@ -1687,7 +1112,7 @@ function submitPin() {
       document.getElementById('pin-overlay').classList.remove('open');
       if (pinPurpose === 'admin') {
         setAdminMode(true);
-        toast('Admin mode enabled.', 'success');
+        toast('Admin mode on.', 'success');
       } else {
         pinPurpose = 'settings';
         navigate('settings');
@@ -1708,7 +1133,7 @@ function submitPin() {
     if (pinBuffer === pinSetupFirst) {
       localStorage.setItem('settings_pin', pinBuffer);
       document.getElementById('pin-overlay').classList.remove('open');
-      toast('PIN created successfully!', 'success');
+      toast('PIN saved.', 'success');
       pinPurpose = 'settings';
       navigate('settings');
     } else {
@@ -1742,91 +1167,13 @@ document.addEventListener('keydown', function(e) {
   if (/^[0-9]$/.test(e.key)) { pinKey(e.key); return; }
 });
 
-// ── Settings ─────────────────────────────────────────────────
-function loadSettingsPage() {
-  const el = document.getElementById('settings-gas-url');
-  const current = document.getElementById('settings-current-url');
-  if (el) el.value = GAS_URL !== 'YOUR_GAS_WEB_APP_URL_HERE' ? GAS_URL : '';
-  if (current) {
-    if (GAS_URL && GAS_URL !== 'YOUR_GAS_WEB_APP_URL_HERE') {
-      current.textContent = GAS_URL;
-      current.style.color = 'var(--success)';
-    } else {
-      current.textContent = 'No URL configured yet.';
-      current.style.color = 'var(--danger)';
-    }
-  }
-  document.getElementById('settings-status').textContent = '';
-}
-
-function saveGasUrl() {
-  const input = document.getElementById('settings-gas-url').value.trim();
-  const status = document.getElementById('settings-status');
-
-  if (!input) {
-    status.textContent = '⚠️ URL cannot be empty.';
-    status.style.color = 'var(--danger)';
-    return;
-  }
-  if (!input.startsWith('https://script.google.com/macros/s/')) {
-    status.textContent = '⚠️ Invalid GAS URL format.';
-    status.style.color = 'var(--danger)';
-    return;
-  }
-  if (!input.endsWith('/exec')) {
-    status.textContent = '⚠️ URL must end with /exec';
-    status.style.color = 'var(--danger)';
-    return;
-  }
-
-  GAS_URL = input;
-  try { localStorage.setItem('gas_url', input); } catch(e) {}
-  status.textContent = '✓ Saved!';
-  status.style.color = 'var(--success)';
-  document.getElementById('settings-current-url').textContent = GAS_URL;
-  document.getElementById('settings-current-url').style.color = 'var(--success)';
-  toast('GAS URL saved successfully!', 'success');
-}
-
-function testGasUrl() {
-  const status = document.getElementById('settings-status');
-  if (!GAS_URL || GAS_URL === 'YOUR_GAS_WEB_APP_URL_HERE') {
-    status.textContent = '⚠️ Save a URL first.';
-    status.style.color = 'var(--danger)';
-    return;
-  }
-  status.textContent = '⏳ Testing...';
-  status.style.color = 'var(--muted)';
-
-  gRun('getDashboardStats', undefined, function(res) {
-    if (res && res.success !== undefined) {
-      status.textContent = '✓ Connection successful!';
-      status.style.color = 'var(--success)';
-      toast('GAS connection is working!', 'success');
-    } else {
-      status.textContent = '✕ No response — check GAS deployment settings.';
-      status.style.color = 'var(--danger)';
-    }
-  });
-}
-
 // ── Theme Switcher ────────────────────────────────────────────
-function setTheme(theme) {
+function setTheme(theme, save = true) {
   document.documentElement.setAttribute('data-theme', theme);
-  try { localStorage.setItem('it-desk-theme', theme); } catch(e) {}
-  document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
-  const btn = document.getElementById('theme-btn-' + theme);
-  if (btn) btn.classList.add('active');
+  if (save) { try { localStorage.setItem('it-desk-theme', theme); } catch(e) {} }
+  document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.toggle('active', btn.id === 'theme-btn-' + theme));
 }
-
-(function initTheme() {
-  let saved = 'dark';
-  try { saved = localStorage.getItem('it-desk-theme') || 'dark'; } catch(e) {}
-  setTheme(saved);
-})();
-
-// Initial load
-loadDashboard();
+setTheme(document.documentElement.getAttribute('data-theme'), false);
 
 // ── Signature Pad ─────────────────────────────────────────────
 function showSignatureModal() {
@@ -1834,15 +1181,15 @@ function showSignatureModal() {
   const ticket = allTickets.find(x => x['Ticket ID'] === currentTicketId);
   if (!ticket) return;
 
-  const existing      = ticket['Signature'] || '';
-  const existingName  = ticket['Acknowledged By'] || '';
+  const existing      = esc(ticket['Signature']);
+  const existingName  = esc(ticket['Acknowledged By']);
 
   const existingHtml = (existing && existingName)
     ? '<div class="sig-existing">'
-      + '<p>Currently acknowledged by: <strong style="color:var(--success)">' + existingName + '</strong></p>'
+      + '<p>Currently acknowledged by <strong>' + existingName + '</strong></p>'
       + '<img src="' + existing + '" alt="signature">'
       + '</div>'
-      + '<p style="font-size:12px;color:var(--muted);margin:0 0 10px">Draw a new signature below to replace it:</p>'
+      + '<p class="muted" style="margin-bottom:16px">Sign below to replace it.</p>'
     : '';
 
   const mount = document.getElementById('sig-modal-mount');
@@ -1850,28 +1197,28 @@ function showSignatureModal() {
     + '<div class="sig-overlay" id="sigOverlay">'
     + '  <div class="sig-card" onclick="event.stopPropagation()">'
     + '    <div class="sig-card-header">'
-    + '      <h3>Acknowledge — ' + ticket['Ticket ID'] + '</h3>'
-    + '      <button class="modal-close" id="sigCloseBtn">'
+    + '      <h3>Acknowledge ' + esc(ticket['Ticket ID']) + '</h3>'
+    + '      <button class="modal-close" id="sigCloseBtn" aria-label="Close">'
     + '        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
     + '      </button>'
     + '    </div>'
     + '    <div class="sig-card-body">'
     + existingHtml
-    + '      <div style="margin-bottom:12px;">'
-    + '        <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Your Name *</label>'
-    + '        <input id="sigNameInput" type="text" class="form-input" placeholder="Enter your full name" value="' + existingName + '" style="font-size:14px;font-weight:600;" />'
+    + '      <div style="margin-bottom:16px;">'
+    + '        <label class="form-label" for="sigNameInput">Your name</label>'
+    + '        <input id="sigNameInput" type="text" class="form-input" placeholder="Enter your full name" value="' + existingName + '" />'
     + '      </div>'
-    + '      <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Signature *</label>'
+    + '      <label class="form-label">Signature</label>'
     + '      <canvas id="sigCanvas" width="500" height="160"></canvas>'
     + '      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">'
-    + '        <button class="btn btn-ghost btn-sm" id="sigClearBtn">Clear</button>'
-    + '        <span style="font-size:11px;color:var(--muted);font-family:var(--mono)">Sign with mouse or finger</span>'
+    + '        <button class="btn btn-ghost" id="sigClearBtn">Clear</button>'
+    + '        <span class="muted">Sign with mouse or finger</span>'
     + '      </div>'
     + '    </div>'
     + '    <div class="sig-card-footer">'
-    + (existing ? '<button class="btn btn-danger btn-sm" id="sigDeleteBtn" style="margin-right:auto">Remove Acknowledgement</button>' : '')
-    + '      <button class="btn btn-ghost btn-sm" id="sigCancelBtn">Cancel</button>'
-    + '      <button class="btn btn-primary btn-sm" id="sigSaveBtn">✔ Acknowledge</button>'
+    + (existing ? '<button class="btn btn-danger" id="sigDeleteBtn" style="margin-right:auto">Remove</button>' : '')
+    + '      <button class="btn btn-ghost" id="sigCancelBtn">Cancel</button>'
+    + '      <button class="btn btn-primary" id="sigSaveBtn">Acknowledge</button>'
     + '    </div>'
     + '  </div>'
     + '</div>';
@@ -1880,7 +1227,6 @@ function showSignatureModal() {
 
   document.getElementById('sigCloseBtn').addEventListener('click', closeSigModal);
   document.getElementById('sigCancelBtn').addEventListener('click', closeSigModal);
-  document.getElementById('sigOverlay').addEventListener('click', closeSigModal);
 
   function _escHandler(e) {
     if (e.key === 'Escape') { closeSigModal(); document.removeEventListener('keydown', _escHandler); }
@@ -1959,7 +1305,7 @@ function showSignatureModal() {
 
   document.getElementById('sigSaveBtn').addEventListener('click', function () {
     const name = document.getElementById('sigNameInput').value.trim();
-    if (!name) { toast('Please enter your name before signing.', 'error'); document.getElementById('sigNameInput').focus(); return; }
+    if (!name) { toast('Enter your name before signing.', 'error'); document.getElementById('sigNameInput').focus(); return; }
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     const hasInk = Array.prototype.some.call(pixels, function (v, i) { return i % 4 === 3 && v > 0; });
     if (!hasInk) { toast('Please draw your signature.', 'error'); return; }
@@ -1970,40 +1316,26 @@ function showSignatureModal() {
 }
 
 function _persistSignature(dataUrl, name) {
-  if (!currentTicketId) return;
   const ticketId = currentTicketId;
-  const idx = allTickets.findIndex(x => x['Ticket ID'] === ticketId);
-  if (idx === -1) return;
-
-  const snapSig  = allTickets[idx]['Signature'];
-  const snapName = allTickets[idx]['Acknowledged By'];
-  allTickets[idx]['Signature']       = dataUrl;
-  allTickets[idx]['Acknowledged By'] = name;
-
-  // Update Sign button in modal footer
-  const signBtn = document.getElementById('sign-btn');
-  if (signBtn) {
-    const isSigned = !!name;
-    signBtn.classList.toggle('btn-sign-approved', isSigned);
-    signBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg> '
-      + (isSigned ? '✔ ' + name : 'Acknowledge');
-  }
-
-  // Refresh ticket table row
-  renderTickets(allTickets);
-
-  toast(dataUrl ? 'Ticket acknowledged by ' + name + '!' : 'Acknowledgement removed.', 'success');
-
-  gRun('updateTicket', JSON.stringify({ ticketId: ticketId, updates: { 'Signature': dataUrl, 'Acknowledged By': name } }), function (res) {
-    if (!res || !res.success) {
-      allTickets[idx]['Signature']       = snapSig;
-      allTickets[idx]['Acknowledged By'] = snapName;
-      renderTickets(allTickets);
-      toast('Sync failed — acknowledgement may not be saved.', 'error');
-    }
+  const t = findTicket(ticketId);
+  if (!t) return;
+  const form = panelDirty ? ['upd-status', 'upd-priority', 'upd-subject', 'upd-assigned', 'upd-notes'].map(id => [id, $(id).value]) : null;
+  t['Signature'] = dataUrl;
+  t['Acknowledged By'] = name;
+  writeTicket('updateTicket', JSON.stringify({ ticketId, updates: { 'Signature': dataUrl, 'Acknowledged By': name } }), res => {
+    if (res && res.success) toast(name ? `${ticketId} acknowledged by ${name}.` : 'Acknowledgement removed.', 'success');
+    else toast(`Couldn't confirm the acknowledgement for ${ticketId}. Please check the ticket.`, 'error');
   });
+  renderAll();
+  openTicket(ticketId);
+  // Keep any edits the admin had not saved yet
+  if (form) { form.forEach(([id, v]) => { $(id).value = v; }); panelDirty = true; }
 }
+
+// ── Start ─────────────────────────────────────────────────────
+readCache();
+renderAll();
+refreshTickets();
 </script>
-
-
-</body></html>
+</body>
+</html>
