@@ -20,7 +20,7 @@ const HEADERS = [
 const PUBLIC_FIELDS = [
   "Ticket ID", "Date Submitted", "Requester Name", "Department",
   "Category", "Priority", "Subject", "Status", "Assigned To",
-  "Date Resolved", "Last Updated", "Acknowledged By"
+  "Resolution Notes", "Date Resolved", "Last Updated", "Acknowledged By"
 ];
 const ADMIN_FIELDS = ["Subject", "Status", "Priority", "Assigned To", "Resolution Notes", "Signature", "Acknowledged By"];
 const STATUSES     = ["Open", "In Progress", "Resolved", "Closed"];

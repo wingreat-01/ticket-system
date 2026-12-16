@@ -538,7 +538,7 @@ const CACHE_KEY = 'it-desk-public-tickets';
 const TOKEN_KEY = 'it-desk-admin';
 // Only admins receive these, and they are never saved in the browser.
 // The real protection is PUBLIC_FIELDS in Code.gs.
-const PRIVATE_FIELDS = ['Email', 'Description', 'Resolution Notes', 'Signature'];
+const PRIVATE_FIELDS = ['Email', 'Description', 'Signature'];
 const CACHE_TTL = 30000;   // refetch when data is older than this
 const PAGE_SIZE = 50;      // rows drawn at a time
 const STATUSES  = ['Open', 'In Progress', 'Resolved', 'Closed'];
@@ -993,7 +993,6 @@ document.addEventListener('keydown', e => {
 });
 
 function saveUpdate() {
-  // Without the private fields loaded, saving would blank the resolution notes
   if (!canEdit()) return;
   const t = findTicket(currentTicketId);
   if (!t) { toast('This ticket no longer exists.', 'error'); closeModal(); return; }
